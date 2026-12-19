@@ -19,20 +19,7 @@
 // Note: UXora's evaluation SCORING stays deterministic and rule-based
 // (server/evaluate.js). Only Ora's chat explanations are generative.
 
-import fs from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
-
-// Tiny .env loader (no extra dependency). Real environment variables win.
-(function loadEnv() {
-  try {
-    const envPath = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", ".env");
-    for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
-      const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-      if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
-    }
-  } catch { /* no .env file — fallback mode */ }
-})();
+import "./env.js"; // local .env loader; on Vercel, dashboard env vars win
 
 function aiConfig() {
   const apiKey =

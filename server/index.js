@@ -12,26 +12,24 @@
 //   GET    /api/websites/:id/screenshot  visual-evidence screenshot (PNG)
 //   GET    /api/websites/:id/tour/:n     scroll-tour frame n (PNG)
 //
-// In production (`npm run build` then `npm start`) this same server also
+// Local production (`npm run build` then `npm start`): this server also
 // serves the built frontend from dist/client/ on the same port — one
-// command, one URL, just like the hosted version: http://localhost:3001
+// command, one URL: http://localhost:3001
+// On Vercel, api/index.js imports this app as a serverless function and
+// Vercel serves the frontend itself; nothing listens on a port there.
 
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { evaluateUrl } from "./evaluate.js";
 import { store } from "./db.js";
 import { chatStatus, chatWithOra } from "./chat.js";
 import { captureEvidence } from "./screenshot.js";
 import { streamReportPdf, reportFilename } from "./reportPdf.js";
 
-// Visual-evidence screenshots live next to the database, so keeping
-// the data/ folder keeps reports, screenshots and scroll tours.
-const shotsDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "screenshots");
-fs.mkdirSync(shotsDir, { recursive: true });
-const shotPath = (id) => path.join(shotsDir, `site-${id}.png`);
-const tourPath = (id, n) => path.join(shotsDir, `site-${id}-tour-${n}.png`);
+// Screenshot evidence is stored through server/db.js: files in
+// data/screenshots/ locally, rows in the Turso cloud database on Vercel.
 
 // Capture screenshot evidence for one saved site and store the marker
 // metadata inside its evaluation JSON. Never fails the evaluation:
@@ -39,8 +37,10 @@ const tourPath = (id, n) => path.join(shotsDir, `site-${id}-tour-${n}.png`);
 async function attachScreenshot(id, ev) {
   const shot = await captureEvidence(ev.url);
   if (shot.status === "captured") {
-    fs.writeFileSync(shotPath(id), shot.screenshot);
-    shot.tourFrames.forEach((frame, i) => fs.writeFileSync(tourPath(id, i), frame));
+    await store.saveScreenshot(id, "main", 0, shot.screenshot);
+    for (let i = 0; i < shot.tourFrames.length; i++) {
+      await store.saveScreenshot(id, "tour", i, shot.tourFrames[i]);
+    }
     ev.screenshot = {
       status: "captured",
       width: shot.width, height: shot.height,
@@ -62,9 +62,9 @@ app.use(express.json({ limit: "1mb" }));
 
 app.get("/api/health", (_req, res) => res.json({ ok: true, app: "UXora" }));
 
-app.get("/api/websites", (req, res) => {
+app.get("/api/websites", async (req, res) => {
   const limit = Math.min(100, Math.max(1, Number(req.query.limit) || 50));
-  res.json({ websites: store.list(limit) });
+  res.json({ websites: await store.list(limit) });
 });
 
 function clean(body, field, max, fallback = "") {
@@ -85,14 +85,14 @@ app.post("/api/websites", async (req, res) => {
     if (!siteName) {
       try { siteName = new URL(ev.url).hostname.replace("www.", ""); } catch { siteName = url; }
     }
-    const id = store.insert({
+    const id = await store.insert({
       url: ev.url, name: siteName, versionLabel, notes,
       overallScore: ev.summative.overall, grade: ev.summative.grade,
       evaluation: JSON.stringify(ev),
     });
     // Visual evidence: screenshot + heuristic markers (best effort).
     await attachScreenshot(id, ev);
-    store.update(id, {
+    await store.update(id, {
       name: siteName, overallScore: ev.summative.overall,
       grade: ev.summative.grade, evaluation: JSON.stringify(ev),
     });
@@ -106,11 +106,11 @@ app.post("/api/websites", async (req, res) => {
 app.post("/api/websites/:id/re-evaluate", async (req, res) => {
   try {
     const id = Number(req.params.id);
-    const site = store.get(id);
+    const site = await store.get(id);
     if (!site) return res.status(404).json({ error: "Website not found" });
     const ev = await evaluateUrl(site.url, site.notes);
     await attachScreenshot(id, ev);
-    store.update(id, {
+    await store.update(id, {
       name: ev.pageTitle || site.name,
       overallScore: ev.summative.overall, grade: ev.summative.grade,
       evaluation: JSON.stringify(ev),
@@ -122,41 +122,39 @@ app.post("/api/websites/:id/re-evaluate", async (req, res) => {
   }
 });
 
-app.delete("/api/websites/:id", (req, res) => {
+app.delete("/api/websites/:id", async (req, res) => {
   const id = Number(req.params.id);
-  store.remove(id);
+  await store.remove(id);
   // Remove its screenshot evidence too (best effort).
-  try { fs.unlinkSync(shotPath(id)); } catch { /* none captured */ }
-  for (let i = 0; i < 12; i++) {
-    try { fs.unlinkSync(tourPath(id, i)); } catch { break; }
-  }
+  try { await store.deleteScreenshots(id); } catch { /* none captured */ }
   res.json({ ok: true });
 });
 
 // --- PDF report download + visual evidence (all from saved data,
 //     so these work offline with no API key) ---
-app.get("/api/websites/:id/report.pdf", (req, res) => {
-  const site = store.get(Number(req.params.id));
+app.get("/api/websites/:id/report.pdf", async (req, res) => {
+  const site = await store.get(Number(req.params.id));
   if (!site) return res.status(404).json({ error: "Website not found" });
   let ev = {};
   try { ev = JSON.parse(site.evaluation); } catch { /* empty report */ }
+  const shot = await store.getScreenshot(site.id, "main", 0).catch(() => null);
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename="${reportFilename(site)}"`);
-  streamReportPdf(site, ev, shotPath(site.id), res);
+  streamReportPdf(site, ev, shot, res);
 });
 
-app.get("/api/websites/:id/screenshot", (req, res) => {
-  const file = shotPath(Number(req.params.id));
-  if (!fs.existsSync(file)) return res.status(404).json({ error: "No screenshot captured for this website" });
+app.get("/api/websites/:id/screenshot", async (req, res) => {
+  const shot = await store.getScreenshot(Number(req.params.id), "main", 0).catch(() => null);
+  if (!shot) return res.status(404).json({ error: "No screenshot captured for this website" });
   res.setHeader("Content-Type", "image/png");
-  fs.createReadStream(file).pipe(res);
+  res.send(shot);
 });
 
-app.get("/api/websites/:id/tour/:n", (req, res) => {
-  const file = tourPath(Number(req.params.id), Number(req.params.n));
-  if (!fs.existsSync(file)) return res.status(404).json({ error: "No scroll-tour frame" });
+app.get("/api/websites/:id/tour/:n", async (req, res) => {
+  const frame = await store.getScreenshot(Number(req.params.id), "tour", Number(req.params.n)).catch(() => null);
+  if (!frame) return res.status(404).json({ error: "No scroll-tour frame" });
   res.setHeader("Content-Type", "image/png");
-  fs.createReadStream(file).pipe(res);
+  res.send(frame);
 });
 
 // --- Ora generative AI mini chatbot (server/chat.js) ---
@@ -168,8 +166,8 @@ app.post("/api/chat", async (req, res) => {
     if (!message) return res.status(400).json({ error: "Please type a question for Ora." });
     const history = Array.isArray(req.body?.history) ? req.body.history : [];
     const siteId = Number(req.body?.siteId) || null;
-    const site = siteId ? store.get(siteId) : null;
-    const sites = store.list(50);
+    const site = siteId ? await store.get(siteId) : null;
+    const sites = await store.list(50);
     const out = await chatWithOra({ message, history, site, sites });
     res.json(out);
   } catch (err) {
@@ -178,15 +176,17 @@ app.post("/api/chat", async (req, res) => {
   }
 });
 
-// --- Production: serve the built frontend (npm run build first) ---
+// --- Local production: serve the built frontend (npm run build first).
+// On Vercel the frontend is served by Vercel itself, so skip this. ---
 const distDir = path.join(__dirname, "..", "dist", "client");
-if (fs.existsSync(distDir)) {
+const onVercel = Boolean(process.env.VERCEL);
+if (!onVercel && fs.existsSync(distDir)) {
   app.use(express.static(distDir));
   app.use((req, res, next) => {
     if (req.method !== "GET" || req.path.startsWith("/api/")) return next();
     res.sendFile(path.join(distDir, "index.html"));
   });
-} else {
+} else if (!onVercel) {
   app.get("/", (_req, res) =>
     res
       .status(200)
@@ -194,9 +194,16 @@ if (fs.existsSync(distDir)) {
   );
 }
 
-app.listen(PORT, () => {
-  console.log(`[uxora] UXora is running at http://localhost:${PORT}`);
-  if (!fs.existsSync(distDir)) {
-    console.log("[uxora] No production build found (dist/client). Dev UI: run `npm run dev` and open http://localhost:5173");
-  }
-});
+// Exported for Vercel (api/index.js). Locally, `npm start` listens.
+export default app;
+
+const isMainModule =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMainModule && !onVercel) {
+  app.listen(PORT, () => {
+    console.log(`[uxora] UXora is running at http://localhost:${PORT}`);
+    if (!fs.existsSync(distDir)) {
+      console.log("[uxora] No production build found (dist/client). Dev UI: run `npm run dev` and open http://localhost:5173");
+    }
+  });
+}

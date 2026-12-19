@@ -10,10 +10,14 @@ data/*.db-journal
 data/*.db-wal
 data/*.db-shm
 data/db.json
+data/screenshots/
 
 # Environment / secrets
 .env
 .env.local
+
+# Vercel local link/build output
+.vercel/
 
 # Logs & OS files
 *.log
@@ -23,5 +27,3 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
-
-data/screenshots/

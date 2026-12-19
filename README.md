@@ -145,28 +145,33 @@ uxora/
 │       ├── main.tsx         # App entry point
 │       ├── theme.css        # Theme, fonts, colours (Tailwind CSS 4)
 │       └── assets/          # Ora the tutor (owl illustration)
+├── api/
+│   └── index.js             # Vercel serverless entry (imports the Express app)
+├── vercel.json              # Vercel build/output/function/routing settings
 ├── server/                  # Backend (Node.js + Express)
-│   ├── index.js             # API routes + serves the built frontend
+│   ├── index.js             # API routes; locally also serves the built frontend
 │   ├── evaluate.js          # The evaluation engine (fetch + scoring)
-│   ├── screenshot.js        # Evidence screenshots + heuristic markers (Chrome/Edge)
+│   ├── screenshot.js        # Evidence screenshots + markers (Chrome/Edge locally, serverless Chromium on Vercel)
 │   ├── reportPdf.js         # Downloadable PDF report generator
 │   ├── chat.js              # Ora generative AI chatbot + offline fallback
-│   └── db.js                # Storage: SQLite, with a JSON-file fallback
+│   ├── env.js               # Local .env loader (Vercel uses dashboard env vars)
+│   └── db.js                # Storage: Turso cloud on Vercel, local SQLite/JSON otherwise
 ├── data/                    # Created automatically — your database lives here
 │   ├── uxora.db             # (git-ignored: your data never goes to GitHub)
 │   └── screenshots/         # Evidence screenshots + scroll-tour frames (local only)
 ├── dist/client/             # Production build output (created by npm run build)
 ├── package.json             # Dependencies and the npm commands above
 ├── vite.config.js           # Frontend build + dev-server settings
-├── .env.example             # Settings template: port, database, Ora AI key
+├── .env.example             # Settings template: port, Turso, Ora AI key (no real secrets)
 ├── .env                     # YOUR copy with your API key (git-ignored, never share)
 └── DATA-PLAN.md             # Notes on how evaluation data is produced
 ```
 
 **Tech stack:** React 19 + TypeScript, Tailwind CSS 4, Recharts,
-TanStack React Query · Node.js + Express · SQLite via Node's built-in
-`node:sqlite` (Node 22+; on older Node it automatically falls back to a
-JSON file in `data/` — the app works the same).
+TanStack React Query · Node.js + Express · locally SQLite via Node's
+built-in `node:sqlite` (Node 22+; JSON-file fallback on older Node) ·
+on Vercel, a free Turso (libSQL) cloud database plus serverless
+Chromium for evidence screenshots.
 
 **The API** (frontend and server talk through these):
 
@@ -183,11 +188,14 @@ JSON file in `data/` — the app works the same).
 | `GET /api/websites/:id/screenshot` | Evidence screenshot (PNG) with marker data in the report |
 | `GET /api/websites/:id/tour/:n` | Scroll-tour frame `n` (PNG) |
 
-**Where your data lives:** every website you evaluate is one row in
-`data/uxora.db`. To start completely fresh, stop the server and delete
-that file (or `data/db.json` on the fallback) — UXora recreates an
-empty one next run. Your evaluated websites stay in this local copy's database. Back up
-the `data` folder before replacing the project with a newer copy.
+**Where your data lives:** locally, every website you evaluate is one
+row in `data/uxora.db`, with screenshots in `data/screenshots/`. To
+start completely fresh locally, stop the server and delete that file
+(or `data/db.json` on the fallback) — UXora recreates an empty one
+next run. Back up the `data` folder before replacing the project with
+a newer copy. On Vercel, the same data lives in your Turso cloud
+database instead (section 5), because Vercel's filesystem is
+temporary — the local and deployed libraries are separate.
 
 **Ora generative AI chatbot — one-time setup (free):**
 
@@ -215,11 +223,12 @@ so there is no huge browser download). Edge ships with Windows, so it
 usually just works. If UXora cannot find a browser, the report says so
 and everything else still works; you can point UXora at your browser by
 adding `CHROME_PATH=C:\Program Files\Google\Chrome\Application\chrome.exe`
-to `.env` (adjust the path) and restarting. Screenshots are stored
-**only on your computer** in `data/screenshots/` — never uploaded
-anywhere — and saved screenshots, markers and PDF downloads all work
-offline. Only capturing a *new* screenshot needs internet (like
-evaluating) plus Chrome/Edge. Sites evaluated before this feature show
+to `.env` (adjust the path) and restarting. Locally, screenshots are
+stored **only on your computer** in `data/screenshots/` and saved
+screenshots, markers and PDF downloads all work offline. On Vercel,
+capture uses bundled serverless Chromium and screenshots are stored
+in your Turso database. Only capturing a *new* screenshot needs
+internet (like evaluating). Sites evaluated before this feature show
 a note instead; re-evaluate them to capture evidence.
 
 **Updating UXora to a newer copy (keep your data!):**
@@ -309,12 +318,70 @@ npm start
 # → http://localhost:3001
 ```
 
-### Optional — hosting it online later
+### Deploy free on Vercel (with a free Turso database)
 
-Any Node.js host with a persistent disk works (e.g. Render, Railway,
-a VPS): set the build command to `npm install && npm run build`, the
-start command to `npm start`, and let the host set `PORT`. Keep the
-`data/` folder on persistent storage or your library resets on redeploy.
+UXora is already prepared for Vercel: `vercel.json` sets the build,
+`api/index.js` runs the Express API as a serverless function, and
+saved websites + screenshots live in a free Turso cloud database
+(Vercel's own filesystem is temporary, so the local `data/` folder
+cannot be used there). Every `git push` to `main` redeploys
+automatically — you can keep updating Git exactly as before.
+
+**Step 1 — create the free Turso database (once):**
+
+1. Sign up free at https://turso.tech (GitHub sign-in works, no card).
+2. In the Turso dashboard, create a database named `uxora`
+   (choose a region near you). Do **not** pick any paid plan.
+3. Open the database and copy its **URL** — it looks like
+   `libsql://uxora-your-username.turso.io`.
+4. Create an **auth token** for the database (dashboard: database →
+   tokens / "Create Token") and copy it. Treat the token like a
+   password: it goes only into Vercel in Step 3, never into Git,
+   screenshots or chat.
+
+**Step 2 — import the repo into Vercel:**
+
+1. Sign up / log in at https://vercel.com with GitHub (Hobby = free).
+2. **Add New → Project**, import your `uxora` GitHub repository.
+3. **Root Directory:** `./` (the folder containing `package.json` —
+   do not write `client`). Framework Preset: **Vite**. Build Command
+   `npm run build` and Output Directory `dist/client` are already set
+   by `vercel.json`; leave them as detected.
+4. Before deploying, add the environment variables in Step 3, then
+   click **Deploy**.
+
+**Step 3 — environment variables (Vercel → Project → Settings →
+Environment Variables).** Add these for Production (and Preview if
+asked), then redeploy if you added them after the first deploy:
+
+| Name | Value |
+| --- | --- |
+| `TURSO_DATABASE_URL` | your `libsql://...turso.io` URL from Step 1 |
+| `TURSO_AUTH_TOKEN` | your Turso token from Step 1 |
+| `AI_API_KEY` | your own Groq (or Gemini) API key |
+| `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
+| `AI_MODEL` | `openai/gpt-oss-20b` |
+
+Never put these values in GitHub. `.env.example` in the repo is only
+a blank template showing the names.
+
+**Step 4 — test the live site:** open your `*.vercel.app` URL,
+evaluate a website, open its report (evidence screenshot + markers),
+download the PDF, and ask Ora a question (badge should say
+GENERATIVE AI). Refresh the page — saved sites must still be there,
+because they are in Turso, not on Vercel's disk.
+
+**Free-tier limits, honestly:** Vercel Hobby functions can run up to
+300 seconds with Fluid compute (UXora sets `maxDuration: 300`), which
+is plenty for evaluation + screenshot capture; the first request
+after a quiet period can be slow while the function and Chromium
+wake up, so open the site a few minutes before a demo. Turso's free
+plan (5 GB storage at the time of writing) holds far more reports
+and screenshots than a competition demo needs. Screenshot capture
+online is best-effort: if a site blocks the serverless browser, the
+evaluation still saves and the report explains why — exactly like
+locally. Keep your laptop copy (with its `data` folder) as the
+offline backup demo.
 
 ## 6. Troubleshooting
 
@@ -330,6 +397,9 @@ start command to `npm start`, and let the host set `PORT`. Keep the
 | Report says no screenshot evidence / browser not found | Install Google Chrome (or use Edge, built into Windows), or set `CHROME_PATH` in `.env` to your browser `.exe` path, restart UXora, then re-evaluate the site. Evaluation and PDF download work without it |
 | PDF download does nothing | Make sure you rebuilt after updating (`npm run build` then `npm start`) and that the server terminal is still running |
 | Ora chat badge says “OFFLINE TUTOR” | No API key in `.env`, no internet, or the key/model is wrong. Check section 4 setup, restart the server, and ask again — answers still work from the saved report meanwhile |
+| Vercel site opens but evaluating fails / library is empty after redeploy | `TURSO_DATABASE_URL` / `TURSO_AUTH_TOKEN` are missing or wrong in Vercel's Environment Variables, or you added them after deploying without redeploying. Fix the variables, then Deployments → ⋯ → Redeploy |
+| Vercel page shows 404 | Root Directory must be `./` and Output Directory `dist/client` (both already in `vercel.json`). Check Project → Settings → Build and Deployment, then redeploy without build cache |
+| Online report says screenshot unavailable | The evaluated site blocked the serverless browser, or capture timed out. The evaluation is still complete; re-evaluate to retry, or demo screenshots from your local copy |
 
 ## Credits
 

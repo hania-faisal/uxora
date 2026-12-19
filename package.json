@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "UXora — Website HCI Evaluator: Nielsen heuristics, computer graphics, cognitive walkthrough and summative evaluation, with Ora the design tutor.",
+  "description": "UXora \u2014 Website HCI Evaluator: Nielsen heuristics, computer graphics, cognitive walkthrough and summative evaluation, with Ora the design tutor.",
   "scripts": {
     "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev:server\" \"npm run dev:client\"",
     "dev:client": "vite",
@@ -14,10 +14,12 @@
     "typecheck": "tsc --noEmit -p client/tsconfig.json"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@sparticuz/chromium": "158.0.1",
     "@tanstack/react-query": "^5.62.0",
     "express": "^4.21.2",
     "pdfkit": "^0.21.0",
-    "puppeteer-core": "^26.3.0",
+    "puppeteer-core": "26.3.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "recharts": "^2.15.3"
@@ -33,6 +35,6 @@
     "vite": "^6.0.0"
   },
   "engines": {
-    "node": ">=20"
+    "node": "22.x"
   }
 }

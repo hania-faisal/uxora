@@ -17,8 +17,14 @@
 //     scrolling down the page (honestly labelled a scroll tour,
 //     not a video recording)
 //
-// Screenshots are stored locally under data/screenshots/ and work
-// fully offline afterwards, like the rest of the saved report.
+// Screenshots are stored through server/db.js (files in
+// data/screenshots/ locally, cloud-database rows on Vercel) and work
+// fully offline afterwards locally, like the rest of the saved report.
+//
+// On Vercel there is no installed Chrome/Edge, so UXora uses
+// @sparticuz/chromium — a Chromium build packaged for serverless
+// functions. It is only loaded when process.env.VERCEL is set, so
+// local Windows behaviour is unchanged.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -148,18 +154,30 @@ function collectMarkersInPage(maxHeight) {
 // Capture screenshot + markers + scroll-tour frames for one URL.
 // Never throws: returns { status: "unavailable", reason } on any failure.
 export async function captureEvidence(url) {
-  const executablePath = findBrowser();
-  if (!executablePath) {
-    return {
-      status: "unavailable",
-      reason:
-        "No Chrome or Edge browser was found on this computer, so no screenshot was captured. " +
-        "Install Google Chrome, or set CHROME_PATH in .env to your browser's .exe path, then re-evaluate.",
-    };
-  }
+  const onVercel = Boolean(process.env.VERCEL);
   let browser;
   try {
     const puppeteer = (await import("puppeteer-core")).default;
+    let executablePath;
+    let launchArgs = ["--no-sandbox", "--disable-dev-shm-usage"];
+    let headless = true;
+    if (onVercel) {
+      // Serverless Chromium (decompresses into /tmp on cold start).
+      const chromium = (await import("@sparticuz/chromium")).default;
+      executablePath = await chromium.executablePath();
+      launchArgs = [...chromium.args, "--disable-dev-shm-usage"];
+      headless = "shell";
+    } else {
+      executablePath = findBrowser();
+      if (!executablePath) {
+        return {
+          status: "unavailable",
+          reason:
+            "No Chrome or Edge browser was found on this computer, so no screenshot was captured. " +
+            "Install Google Chrome, or set CHROME_PATH in .env to your browser's .exe path, then re-evaluate.",
+        };
+      }
+    }
     // Respect a proxy if the computer/network uses one (HTTPS_PROXY).
     // Chrome cannot use authenticated proxies via this flag, so only
     // pass plain host:port proxies.
@@ -167,11 +185,8 @@ export async function captureEvidence(url) {
     try { if (new URL(proxy).username) proxy = ""; } catch { proxy = ""; }
     browser = await puppeteer.launch({
       executablePath,
-      headless: true,
-      args: [
-        "--no-sandbox", "--disable-dev-shm-usage",
-        ...(proxy ? [`--proxy-server=${proxy}`] : []),
-      ],
+      headless,
+      args: [...launchArgs, ...(proxy ? [`--proxy-server=${proxy}`] : [])],
       timeout: 30000,
     });
     const page = await browser.newPage();

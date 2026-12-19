@@ -44,8 +44,9 @@ function scoreColor(s) {
 }
 
 // Build the PDF and pipe it to `out` (the HTTP response).
-// screenshotPath: local PNG file to embed, or null.
-export function streamReportPdf(site, ev, screenshotPath, out) {
+// screenshot: PNG Buffer to embed (local file bytes or cloud-database
+// row), a local PNG file path, or null.
+export function streamReportPdf(site, ev, screenshot, out) {
   const doc = new PDFDocument({
     size: "A4",
     margins: { top: 56, bottom: 56, left: 48, right: 48 },
@@ -174,7 +175,7 @@ export function streamReportPdf(site, ev, screenshotPath, out) {
   // ---------- Visual evidence screenshot ----------
   const shot = ev.screenshot;
   heading("Visual evidence - where heuristics are affected");
-  if (shot?.status === "captured" && screenshotPath && fs.existsSync(screenshotPath)) {
+  if (shot?.status === "captured" && screenshot && (Buffer.isBuffer(screenshot) || fs.existsSync(screenshot))) {
     para(
       "Real rendered screenshot of the evaluated page. Numbered markers show where specific " +
       "Nielsen heuristics are helped (green) or hurt (red); the legend below explains each marker. " +
@@ -188,12 +189,16 @@ export function streamReportPdf(site, ev, screenshotPath, out) {
     const imgH = (shot.height || 800) * scale;
     let drawn = 0;
     while (drawn < imgH) {
-      const sliceH = Math.min(imgH - drawn, bottom() - doc.y);
-      if (sliceH < 60) { doc.addPage(); continue; }
+      const remaining = imgH - drawn;
+      const sliceH = Math.min(remaining, bottom() - doc.y);
+      // Page-break only when the rest does not fit AND this slice would
+      // be a sliver. (A small FINAL slice that fits must be drawn, or
+      // this loop page-breaks forever at the top of a fresh page.)
+      if (sliceH < 60 && remaining > sliceH) { doc.addPage(); continue; }
       const y = doc.y;
       doc.save();
       doc.rect(left, y, W, sliceH).clip();
-      doc.image(screenshotPath, left, y - drawn, { width: W, height: imgH });
+      doc.image(screenshot, left, y - drawn, { width: W, height: imgH });
       // Markers that fall inside this slice.
       (shot.markers || []).forEach((m) => {
         const mx = left + m.x * scale;
@@ -291,7 +296,7 @@ export function streamReportPdf(site, ev, screenshotPath, out) {
     "and Ora's fix-list ranking are deterministic and rule-based - the same page signals always produce " +
     "the same scores, and every score is shown with its evidence. Only Ora's chat explanations in the " +
     "UXora app are generative AI, grounded in this saved report, with a rule-based offline fallback. " +
-    "This PDF was generated locally from the saved evaluation and needed no internet or API key.",
+    "This PDF was generated from the saved evaluation and needed no API key.",
     { size: 9.5 },
   );
   para(
