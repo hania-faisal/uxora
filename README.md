@@ -8,8 +8,7 @@ graphics principles, and shows which heuristic guidelines each site fulfils.
 > screenshots, download PDF reports, compare versions, and chat with
 > Ora the tutor.
 >
-> Built by **Hania Faisal** (SP24-BCS-001) and **Adnan Saeed**
-> (SP24-BCS-009), BS Computer Science, COMSATS University Islamabad,
+> Built by **Hania Faisal**, BS Computer Science, COMSATS University Islamabad,
 > Abbottabad Campus.
 
 ## What it does
@@ -340,5 +339,5 @@ Tutor: Ora the Owl 🦉
 
 ## Authors
 
-Hania Faisal (SP24-BCS-001) · Adnan Saeed (SP24-BCS-009)
+Hania Faisal 
 BS Computer Science, COMSATS University Islamabad, Abbottabad Campus
