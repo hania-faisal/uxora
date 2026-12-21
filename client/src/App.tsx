@@ -477,26 +477,26 @@ export function App() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] pb-10">
       {/* UXora Header */}
       <header className="sticky top-0 z-40 pt-safe bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--border)]">
-        <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-2 gap-y-2 px-3 py-3 sm:gap-3 sm:px-4">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 shadow-lg backdrop-blur-md"><img src={uxoraMarkLight} alt="UXora logo" className="h-10 w-10 object-contain dark:hidden" /><img src={uxoraMarkDark} alt="" aria-hidden="true" className="hidden h-10 w-10 object-contain dark:block" /></span>
           <div className="leading-none">
             <p className="text-[26px] font-extrabold tracking-tight"><span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-[var(--text)]">ora</span></p>
-            <p className="text-[11px] font-semibold text-[var(--dim)] tracking-wide">WEBSITE HCI EVALUATOR</p>
+            <p className="hidden text-[11px] font-semibold tracking-wide text-[var(--dim)] min-[420px]:block">WEBSITE HCI EVALUATOR</p>
           </div>
-          <nav className="ml-auto flex gap-1.5" aria-label="UXora main navigation">
+          <nav className="order-3 flex w-full gap-1.5 sm:order-none sm:ml-auto sm:w-auto" aria-label="UXora main navigation">
             {(["library", "compare", "guide"] as View[]).map(v => (
-              <button key={v} aria-label={`UXora ${v} view`} onClick={() => setView(v)} className={`px-3.5 py-2 rounded-full text-sm font-bold capitalize ${view === v ? "bg-[#0F766E] text-white" : "bg-white text-[#1E293B] border border-[var(--border)]"}`}>{v === "library" ? "My Sites" : v === "compare" ? "Compare" : "Guide"}</button>
+              <button key={v} aria-label={`UXora ${v} view`} onClick={() => setView(v)} className={`flex-1 px-3 py-2 rounded-full text-sm font-bold capitalize sm:flex-none sm:px-3.5 ${view === v ? "bg-[#0F766E] text-white" : "bg-white text-[#1E293B] border border-[var(--border)]"}`}>{v === "library" ? "My Sites" : v === "compare" ? "Compare" : "Guide"}</button>
             ))}
           </nav>
-          <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-extrabold bg-[var(--surface)] border border-[var(--border)] rounded-full px-3 py-2" role="status">
+          <div className="ml-auto flex items-center gap-1.5 sm:ml-0">
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-extrabold bg-[var(--surface)] border border-[var(--border)] rounded-full px-3 py-2" role="status">
               {user?.isGuest ? "👤 Guest" : `👋 ${user?.name?.split(" ")[0] ?? ""}`}
             </span>
             <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title={theme === "dark" ? "Light theme" : "Dark theme"} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md">{theme === "dark" ? "☀️" : "🌙"}</button>
             <button type="button" onClick={startVoiceControl} aria-label="Voice control" title="Voice control" className={`flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md ${listening ? "animate-pulse ring-2 ring-rose-400" : ""}`}>🎙️</button>
             <AccessibilityMenu />
-            <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-[#1E293B] border border-[var(--border)]">Home</button>
-            <button aria-label="Sign out of UXora" onClick={handleSignOut} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-rose-600 border border-rose-200">Sign out</button>
+            <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="whitespace-nowrap px-3 py-2 rounded-full text-sm font-bold bg-white text-[#1E293B] border border-[var(--border)]">Home</button>
+            <button aria-label="Sign out of UXora" onClick={handleSignOut} className="whitespace-nowrap px-3 py-2 rounded-full text-sm font-bold bg-white text-rose-600 border border-rose-200">Sign out</button>
           </div>
         </div>
         {user?.isGuest && (
