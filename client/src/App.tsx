@@ -32,8 +32,8 @@ function ScoreDial({ score, grade, size = 148 }: { score: number; grade: string;
   const stroke = size < 120 ? 9 : 11;
   const r = (size / 2) - stroke; const c = 2 * Math.PI * r; const off = c - (score / 100) * c;
   const numSize = Math.round(size * 0.34);
-  const labelSize = Math.max(9, Math.round(size * 0.1));
-  const label = size >= 120 ? `/ 100 • GRADE ${grade}` : `GRADE ${grade}`;
+  const labelSize = Math.max(8, Math.round(size * 0.085));
+  const label = `GRADE ${grade}`;
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }} role="img" aria-label={`UXora overall score ${score} out of 100, grade ${grade}`}>
       <svg width={size} height={size} className="-rotate-90">
@@ -41,8 +41,8 @@ function ScoreDial({ score, grade, size = 148 }: { score: number; grade: string;
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke={scoreColor(score)} strokeWidth={stroke} strokeLinecap="round" strokeDasharray={c} strokeDashoffset={off} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center px-1">
-        <span className="font-extrabold leading-none" style={{ color: scoreColor(score), fontSize: numSize }}>{score}</span>
-        <span className="font-bold tracking-wide text-[var(--dim)] whitespace-nowrap mt-1" style={{ fontSize: labelSize }}>{label}</span>
+        <span className="font-extrabold leading-none" style={{ color: scoreColor(score), fontSize: numSize }}>{score}<span className="font-bold text-[var(--dim)]" style={{ fontSize: Math.max(9, Math.round(size * 0.11)) }}>/100</span></span>
+        <span className="mt-1 max-w-[72%] text-center font-bold leading-tight tracking-wide text-[var(--dim)]" style={{ fontSize: labelSize }}>{label}</span>
       </div>
     </div>
   );
@@ -503,7 +503,7 @@ export function App() {
                     <p className="mt-3 font-semibold leading-relaxed">{selectedEv.summative?.verdict}</p>
                     <p className="text-sm text-[var(--dim)] mt-1">{selectedEv.reachable ? "Live scan of the real page" : `Limited scan${selectedEv.fetchError ? ` (${selectedEv.fetchError})` : ""}, re-evaluate when the site is reachable for full evidence.`} • Evaluated {new Date(selected.evaluated_at).toLocaleString()}</p>
                     {selected.notes && <p className="text-sm mt-2 bg-[var(--bg)] rounded-xl px-3 py-2">📝 {selected.notes}</p>}
-                    <div className="flex gap-2 mt-4 justify-center md:justify-start flex-wrap"><a href={`/api/websites/${selected.id}/report.pdf`} download aria-label={`Download PDF report for ${selected.name}`} className="bg-[#FF6B6B] hover:bg-[#f05252] text-white font-extrabold px-4 py-2.5 rounded-full">⬇ Download PDF report</a><button aria-label={`Re-evaluate ${selected.name} in UXora`} onClick={() => reMut.mutate(selected.id)} disabled={reMut.isPending} className="bg-[#0F766E] text-white font-bold px-4 py-2.5 rounded-full disabled:opacity-60">{reMut.isPending ? "Re-evaluating…" : "↻ Re-evaluate"}</button>{confirmDelete ? <><button aria-label={`Confirm delete ${selected.name} from UXora`} onClick={() => delMut.mutate(selected.id)} className="bg-rose-600 text-white font-bold px-4 py-2.5 rounded-full">Confirm delete?</button><button aria-label="Cancel delete" onClick={() => setConfirmDelete(false)} className="bg-white text-[#1E293B] border border-[var(--border)] font-bold px-4 py-2.5 rounded-full">Cancel</button></> : <button aria-label={`Delete ${selected.name} from UXora`} onClick={() => setConfirmDelete(true)} className="bg-white border border-rose-200 text-rose-600 font-bold px-4 py-2.5 rounded-full">Delete</button>}</div>
+                    <div className="flex gap-2 mt-4 justify-center md:justify-start flex-wrap"><a href={`/api/websites/${selected.id}/report.pdf`} download aria-label={`Download PDF report for ${selected.name}`} className="bg-[#FF6B6B] hover:bg-[#f05252] text-white font-extrabold px-4 py-2.5 rounded-full">⬇ Download PDF report</a><button aria-label={`Re-evaluate ${selected.name} in UXora`} onClick={() => reMut.mutate(selected.id)} disabled={reMut.isPending} className="bg-[#0F766E] text-white font-bold px-4 py-2.5 rounded-full disabled:opacity-60">{reMut.isPending ? <><span aria-hidden="true" className="mr-1 inline-block animate-spin">↻</span>Re-evaluating…</> : <><span aria-hidden="true" className="mr-1 inline-block -rotate-45">↻</span>Re-evaluate</>}</button>{confirmDelete ? <><button aria-label={`Confirm delete ${selected.name} from UXora`} onClick={() => delMut.mutate(selected.id)} className="bg-rose-600 text-white font-bold px-4 py-2.5 rounded-full">Confirm delete?</button><button aria-label="Cancel delete" onClick={() => setConfirmDelete(false)} className="bg-white text-[#1E293B] border border-[var(--border)] font-bold px-4 py-2.5 rounded-full">Cancel</button></> : <button aria-label={`Delete ${selected.name} from UXora`} onClick={() => setConfirmDelete(true)} className="bg-white border border-rose-200 text-rose-600 font-bold px-4 py-2.5 rounded-full">Delete</button>}</div>
                   </div>
                   <div className="grid grid-cols-2 gap-2 w-full md:w-64">
                     {[["Usability", selectedEv.summative?.usability], ["Learnability", selectedEv.summative?.learnability], ["Efficiency", selectedEv.summative?.efficiency], ["Satisfaction", selectedEv.summative?.satisfaction], ["Accessibility", selectedEv.summative?.accessibility], ["SUS estimate", selectedEv.summative?.susEstimate]].map(([l, v]) => (<div key={l as string} className="bg-[var(--bg)] rounded-2xl p-3 text-center"><p className="text-[11px] font-extrabold text-[var(--dim)]">{l}</p><p className="text-2xl font-extrabold" style={{ color: scoreColor((v as number) ?? 0) }}>{v ?? "-"}</p></div>))}
