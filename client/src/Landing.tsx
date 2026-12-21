@@ -410,6 +410,46 @@ export function Landing({
     }
   }
 
+
+  const [voiceStatus, setVoiceStatus] = useState("");
+  const [listening, setListening] = useState(false);
+  function startLandingVoice() {
+    const SR = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
+    if (!SR) { setVoiceStatus("Voice control is not supported in this browser. Try Chrome."); return; }
+    const rec = new (SR as new () => {
+      lang: string; interimResults: boolean;
+      onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null;
+      onend: (() => void) | null; onerror: (() => void) | null; start: () => void;
+    })();
+    rec.lang = "en-US"; rec.interimResults = false;
+    setListening(true);
+    setVoiceStatus("Listening... speak naturally, like: sign me in, create my account, continue as guest, or open my library.");
+    rec.onresult = (e) => {
+      const said = e.results[0][0].transcript.toLowerCase().trim();
+      setVoiceStatus(`Heard: "${said}"`);
+      const has = (...ws: string[]) => ws.some((w) => said.includes(w));
+      if (has("sign in", "log in", "login", "already have")) { setVoiceStatus("Opening sign in. Say your email and password fields are ready to type."); goToAuth("signin"); }
+      else if (has("sign up", "create", "register", "new account", "join")) { setVoiceStatus("Opening sign up."); goToAuth("signup"); }
+      else if (has("guest", "without account", "just try", "continue")) { setVoiceStatus("Continuing as guest."); void guest(); }
+      else if (has("library", "my sites", "open app", "enter", "dashboard")) {
+        if (user) onEnterApp();
+        else { setVoiceStatus("Sign in first, or say continue as guest."); goToAuth("signin"); }
+      }
+      else if (has("note", "author", "hania")) setNoteOpen(true);
+      else if (has("feature")) document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
+      else if (has("how", "works", "steps")) document.getElementById("how")?.scrollIntoView({ behavior: "smooth" });
+      else if (has("bigger", "larger text")) document.documentElement.style.fontSize = "125%";
+      else if (has("colorblind", "colourblind", "color blind")) document.documentElement.classList.toggle("cb");
+      else if (has("contrast")) document.documentElement.classList.toggle("hc");
+      else if (has("help", "what can you do", "commands")) setVoiceStatus("Say: sign me in, create my account, continue as guest, open my library, show features, or read the author note.");
+      else setVoiceStatus(`I heard "${said}". Try: sign me in, create my account, continue as guest, or help.`);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => { setListening(false); setVoiceStatus("Voice control stopped. Check microphone permission and try again."); };
+    try { rec.start(); } catch { setListening(false); }
+  }
+
   const inputCls =
     "mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-[15px] text-slate-900 placeholder:text-slate-400 focus:border-teal-700 focus:outline-none focus:ring-2 focus:ring-teal-600/40";
 
@@ -455,6 +495,7 @@ export function Landing({
           >
             Note from the author
           </button>
+          <button type="button" onClick={startLandingVoice} aria-label="Voice control" title="Voice control" className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg shadow-sm backdrop-blur-md ${listening ? "animate-pulse ring-2 ring-rose-400" : ""}`}>🎙️</button>
           <AccessibilityMenu dark />
           {user ? (
             <button
@@ -484,6 +525,12 @@ export function Landing({
           )}
         </nav>
       </header>
+
+      {voiceStatus && (
+        <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
+          <p role="status" aria-live="polite" className="rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-slate-100">🎙️ {voiceStatus}</p>
+        </div>
+      )}
 
       <main id="uxora-main">
         {/* Hero */}

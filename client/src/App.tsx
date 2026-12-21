@@ -319,6 +319,7 @@ export function App() {
         setView("library"); setSelectedId(siteMentioned.id);
         setVoiceStatus(`Opening ${siteMentioned.name}.`);
       }
+      else if (has("open", "show", "view") && has("website", "site", "websites", "sites")) { setView("library"); setSelectedId(null); setVoiceStatus("Here are your websites. Say open and the website name."); }
       else if (has("compare", "comparison", "versus", "against")) setView("compare");
       else if (has("guide", "learn", "tutorial", "heuristics")) setView("guide");
       else if (has("library", "sites", "home", "back", "list")) { setView("library"); setSelectedId(null); }
@@ -344,14 +345,7 @@ export function App() {
         try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.contrast = on; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
         setVoiceStatus(on ? "High contrast is on." : "High contrast is off.");
       }
-      else if (domain || has("evaluate", "check", "test", "analyse", "analyze", "scan")) {
-        if (domain) { setUrl(domain); setView("library"); setSelectedId(null); setVoiceStatus(`Filled in ${domain}. Press Evaluate to start.`); }
-        else setVoiceStatus("Which website? Say: evaluate example dot com.");
-      }
       else if (has("sign out", "logout", "log out")) handleSignOut();
-      else if (has("score", "grade", "result")) {
-        speak(selected ? `${selected.name} scored ${selected.overallScore} out of 100, grade ${selected.grade}.` : "Open a website report and I will tell you its score.");
-      }
       else {
         setVoiceStatus(`I heard "${said}". Try saying: open my website, open compare, read my fix list, or help.`);
       }
