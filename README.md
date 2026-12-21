@@ -12,15 +12,8 @@ graphics principles, and shows which heuristic guidelines each site fulfils.
 > ⭐ If UXora saves you time, starring this repository helps other
 > students find it.
 >
-> Built by **Hania Faisal** (SP24-BCS-001) and **Adnan Saeed**
-> (SP24-BCS-009), BS Computer Science, COMSATS University Islamabad,
+> Built by **Hania Faisal** COMSATS University Islamabad,
 > Abbottabad Campus.
-
-## Screenshots
-
-![UXora landing page](docs/screenshots/landing.png)
-
-![Note from the author](docs/screenshots/author-note.png)
 
 ## What it does
 
@@ -458,11 +451,10 @@ Tutor: Ora the Owl 🦉
 
 ## Authors
 
-**Hania Faisal** (SP24-BCS-001), originator & lead ·
+**Hania Faisal** 
 [GitHub](https://github.com/hania-faisal) ·
 [LinkedIn](https://www.linkedin.com/in/hania-faisal-7314432a3/)
 
-**Adnan Saeed** (SP24-BCS-009)
 
 BS Computer Science, COMSATS University Islamabad, Abbottabad Campus
 
