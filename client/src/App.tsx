@@ -301,7 +301,7 @@ export function App() {
       const domain = said.match(/([a-z0-9-]+\s*(dot|\.)\s*[a-z]{2,})/)?.[1]?.replace(/\s*dot\s*/g, ".").replace(/\s/g, "");
       if (has("stop", "quiet", "silence", "shut up")) stopSpeaking();
       else if (has("help", "commands", "what can you do")) {
-        setVoiceStatus("Try: open my website, open compare, evaluate example dot com, read my fix list, dark theme, bigger text, colorblind mode, stop.");
+        setVoiceStatus("Try: open my website, download PDF, re-evaluate, read my fix list, dark theme, bigger text, colorblind mode, stop.");
         speak("You can say open my website, open compare, evaluate a website, read my fix list, dark theme, bigger text, or stop.");
       }
       else if (has("score", "grade", "result")) {
