@@ -1,5 +1,5 @@
 // Typed client for UXora's local REST API (server/index.js).
-// Same calls the hosted version exposed, now plain fetch() — no platform SDK.
+// Same calls the hosted version exposed, now plain fetch(), no platform SDK.
 
 export interface Website {
   id: number;

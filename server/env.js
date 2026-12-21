@@ -13,4 +13,4 @@ try {
       process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
     }
   }
-} catch { /* no .env file — dashboard env vars / fallback mode */ }
+} catch { /* no .env file, dashboard env vars / fallback mode */ }

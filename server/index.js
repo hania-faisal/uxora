@@ -1,4 +1,4 @@
-// UXora server — a small Express app.
+// UXora server, a small Express app.
 //
 // API (used by client/src/api.ts):
 //   POST   /api/auth/signup              create account (name, email, password)
@@ -18,7 +18,7 @@
 //   GET    /api/websites/:id/tour/:n     scroll-tour frame n (PNG)
 //
 // Local production (`npm run build` then `npm start`): this server also
-// serves the built frontend from dist/client/ on the same port — one
+// serves the built frontend from dist/client/ on the same port, one
 // command, one URL: http://localhost:3001
 // On Vercel, api/index.js imports this app as a serverless function and
 // Vercel serves the frontend itself; nothing listens on a port there.

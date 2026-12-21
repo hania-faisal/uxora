@@ -1,4 +1,4 @@
-// UXora authentication helpers — no extra dependencies.
+// UXora authentication helpers, no extra dependencies.
 //
 // Passwords: Node crypto scrypt with a random per-user salt, stored
 // as "scrypt$N$r$p$salt$hash" (base64). Plaintext passwords are never

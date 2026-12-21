@@ -1,8 +1,8 @@
-// UXora storage — accounts, sessions, per-user website libraries and
+// UXora storage, accounts, sessions, per-user website libraries and
 // screenshot evidence.
 //
 // Three modes, chosen automatically:
-//   1. Turso / libSQL cloud database — when TURSO_DATABASE_URL is set
+//   1. Turso / libSQL cloud database, when TURSO_DATABASE_URL is set
 //      (the mode for Vercel, whose filesystem is ephemeral).
 //   2. Local SQLite through Node's built-in `node:sqlite` (Node 22+),
 //      database at data/uxora.db, screenshots as files in
@@ -12,7 +12,7 @@
 // Per-user isolation: every website and screenshot row carries an
 // `owner_id`. Every read/write below is scoped to an owner, so one
 // user can never list, read, update, delete or download another
-// user's site — even by guessing its numeric id. Rows created before
+// user's site, even by guessing its numeric id. Rows created before
 // accounts existed get owner_id 'legacy' and stay hidden until the
 // ADMIN_EMAIL account claims them (see server/index.js).
 //
@@ -370,7 +370,7 @@ if (!impl) {
   const findUser = (state, pred) => state.users.find(pred) ?? null;
 
   impl = {
-    kind: `JSON file (${jsonPath}) — node:sqlite not available on this Node version`,
+    kind: `JSON file (${jsonPath}), node:sqlite not available on this Node version`,
     cloud: false,
     async createUser({ id, email, name, passwordHash, isGuest }) {
       const state = load();

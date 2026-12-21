@@ -1,4 +1,4 @@
-// UXora PDF report — one website's evaluation as a downloadable PDF.
+// UXora PDF report, one website's evaluation as a downloadable PDF.
 //
 // Generated on the server with PDFKit from the SAVED evaluation, so it
 // works fully offline: no internet and no API key are needed to
@@ -23,7 +23,7 @@ function clean(s) {
     .replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
     .replace(/&quot;/gi, '"').replace(/&#0?39;|&apos;/gi, "'").replace(/&nbsp;/gi, " ")
     .replace(/[✓✔]/g, "Yes").replace(/[✕✗]/g, "No").replace(/◐/g, "Partial")
-    .replace(/[—–]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
+    .replace(/[-–]/g, "-").replace(/[“”]/g, '"').replace(/[‘’]/g, "'")
     .replace(/•/g, "-").replace(/→/g, "->").replace(/≥/g, ">=").replace(/≤/g, "<=")
     .replace(/[^\x20-\x7E\xA0-\xFF\n]/g, "")
     .replace(/[ \t]+/g, " ")

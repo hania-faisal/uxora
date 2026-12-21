@@ -1,7 +1,7 @@
-// UXora visual evidence — real rendered screenshots with heuristic markers.
+// UXora visual evidence, real rendered screenshots with heuristic markers.
 //
 // During evaluation (which already needs internet to fetch the page),
-// UXora also opens the page in a real browser — the Chrome or Edge
+// UXora also opens the page in a real browser, the Chrome or Edge
 // already installed on the computer, driven by puppeteer-core. That
 // avoids downloading a huge bundled Chromium: we just borrow the
 // browser that is already there. If no browser is found, or capture
@@ -22,7 +22,7 @@
 // fully offline afterwards locally, like the rest of the saved report.
 //
 // On Vercel there is no installed Chrome/Edge, so UXora uses
-// @sparticuz/chromium — a Chromium build packaged for serverless
+// @sparticuz/chromium, a Chromium build packaged for serverless
 // functions. It is only loaded when process.env.VERCEL is set, so
 // local Windows behaviour is unchanged.
 
@@ -40,7 +40,7 @@ export function findBrowser() {
 
   const home = os.homedir();
   const candidates = [
-    // Windows — Chrome, then Edge (Edge ships with Windows)
+    // Windows, Chrome, then Edge (Edge ships with Windows)
     "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
     "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
     path.join(home, "AppData\\Local\\Google\\Chrome\\Application\\chrome.exe"),
@@ -200,7 +200,7 @@ export async function captureEvidence(url) {
     await new Promise((r) => setTimeout(r, 700)); // let layout settle
 
     const { markers, pageWidth, pageHeight } = await page.evaluate(collectMarkersInPage, MAX_HEIGHT);
-    // Rendered DOM after JavaScript ran — this is what scoring should use,
+    // Rendered DOM after JavaScript ran, this is what scoring should use,
     // so React/Vue/Angular sites are judged on the page users actually see,
     // not the empty HTML shell the server first sends.
     renderedHtml = await page.content().catch(() => "");

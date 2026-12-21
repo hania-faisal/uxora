@@ -11,7 +11,7 @@ export const LINKEDIN_URL =
   "https://www.linkedin.com/in/hania-faisal-7314432a3/";
 
 /* ------------------------------------------------------------------ */
-/*  Note from the author — shown every time the landing page opens.   */
+/*  Note from the author, shown every time the landing page opens.   */
 /*  Accessible modal: labelled dialog, focus trap, Esc / backdrop /   */
 /*  X to close, focus returned to whatever opened it.                 */
 /* ------------------------------------------------------------------ */
@@ -115,7 +115,7 @@ export function AuthorNoteModal({
             id="uxora-author-note-title"
             className="mt-3 text-2xl font-extrabold leading-snug text-white sm:text-[28px]"
           >
-            Every good design deserves evidence — and every analyst deserves a hand
+            Every good design deserves evidence, and every analyst deserves a hand
           </h2>
           <div
             id="uxora-author-note-body"
@@ -126,7 +126,7 @@ export function AuthorNoteModal({
               the same long routine for every website: screenshots in one
               folder, heuristic tables in another, scores calculated by
               hand, and a report assembled at the end from all of it. I
-              kept thinking — surely the measuring part can be automated,
+              kept thinking, surely the measuring part can be automated,
               so analysts can spend their time on the actual design
               thinking.
             </p>
@@ -144,12 +144,12 @@ export function AuthorNoteModal({
               I am keeping UXora open for HCI analysts, designers,
               researchers and students to learn from and build on. If it
               makes your work a little easier, a star on GitHub or a
-              connection on LinkedIn is a kind way to say thanks — and
+              connection on LinkedIn is a kind way to say thanks, and
               feedback is even better. Tell me what confused you; that is
               exactly the kind of evidence this tool exists for.
             </p>
             <p className="text-slate-400">
-              — Hania Faisal
+              Hania Faisal
               <span className="block">COMSATS University Islamabad, Abbottabad Campus</span>
             </p>
           </div>
@@ -206,31 +206,31 @@ export function AuthorNoteModal({
 }
 
 /* ------------------------------------------------------------------ */
-/*  Landing page — UXora practising the HCI it preaches: clear        */
+/*  Landing page, UXora practising the HCI it preaches: clear        */
 /*  hierarchy, one primary action, visible system status, forgiving  */
 /*  forms with labels + inline errors, keyboard focus everywhere.    */
 /* ------------------------------------------------------------------ */
 
 const FEATURES: [string, string, string][] = [
-  ["✓", "Nielsen's 10 heuristics", "Every heuristic scored Fulfils / Partial / Not yet, with evidence taken from the real page — not a guess."],
-  ["◐", "Graphics & visual design", "Colour and contrast, typography, hierarchy, layout, imagery and branding — the visual layer of HCI."],
+  ["✓", "Nielsen's 10 heuristics", "Every heuristic scored Fulfils / Partial / Not yet, with evidence taken from the real page, not a guess."],
+  ["◐", "Graphics & visual design", "Colour and contrast, typography, hierarchy, layout, imagery and branding, the visual layer of HCI."],
   ["➤", "Cognitive walkthrough", "Four realistic tasks walked as a first-time user: will they know what to do, notice it, and understand the feedback?"],
   ["★", "Summative score & grade", "One honest overall score (55% heuristics, 25% graphics, 20% walkthrough) plus usability and accessibility measures."],
   ["◎", "Evidence screenshots", "A real screenshot of the page with numbered markers showing exactly where each heuristic is helped or hurt."],
-  ["⬇", "PDF report", "One click downloads a multi-page A4 report — scores, evidence, Ora's fix-list — ready for your assignment."],
-  ["🦉", "Ask Ora", "Chat with Ora the tutor about HCI or your open report. Generative AI when available, offline tutor when not — always labelled."],
+  ["⬇", "PDF report", "One click downloads a multi-page A4 report, scores, evidence, Ora's fix-list, ready for your assignment."],
+  ["🦉", "Ask Ora", "Chat with Ora the tutor about HCI or your open report. Generative AI when available, offline tutor when not, always labelled."],
   ["⇄", "Compare versions", "Put v1 beside v2 and prove your redesign worked with radar, bar and version-progress charts."],
 ];
 
 const STEPS: [string, string][] = [
-  ["Add a URL", "Paste any website — a live site, your course project, or a redesign labelled v2."],
+  ["Add a URL", "Paste any website, a live site, your course project, or a redesign labelled v2."],
   ["UXora evaluates", "It fetches the page, scores four lenses, and captures evidence screenshots with markers."],
   ["Fix with Ora", "Ora ranks what to fix first and explains the principle behind every score."],
   ["Compare & submit", "Re-evaluate after your redesign, compare versions, and download the PDF report."],
 ];
 
 function SampleReport() {
-  // Illustrative sample visual only — labelled as a sample, no real
+  // Illustrative sample visual only, labelled as a sample, no real
   // site's data and no claim about any real website.
   const rows: [string, number][] = [
     ["Visibility of system status", 82],
@@ -294,7 +294,7 @@ function SampleReport() {
         ))}
       </ul>
       <figcaption className="mt-4 rounded-2xl bg-amber-50 px-3.5 py-2.5 text-xs font-semibold text-amber-900">
-        🦉 Ora's fix-first: add labels to 3 form fields — Error prevention
+        🦉 Ora's fix-first: add labels to 3 form fields, Error prevention
         jumps fastest. <span className="font-normal">(Illustrative sample.)</span>
       </figcaption>
     </figure>
@@ -483,7 +483,7 @@ export function Landing({
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                "radial-gradient(60rem 30rem at 15% -10%, rgba(15,118,110,.55), transparent 60%), radial-gradient(50rem 26rem at 95% 10%, rgba(255,107,107,.28), transparent 60%), radial-gradient(40rem 22rem at 55% 110%, rgba(245,158,11,.20), transparent 60%)",
+                "radial-gradient(60rem 30rem at 15% -10%, rgba(15,118,110.55), transparent 60%), radial-gradient(50rem 26rem at 95% 10%, rgba(255,107,107.28), transparent 60%), radial-gradient(40rem 22rem at 55% 110%, rgba(245,158,11.20), transparent 60%)",
             }}
           />
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pb-24 lg:pt-14">
@@ -496,13 +496,12 @@ export function Landing({
                 className="mt-5 text-4xl font-extrabold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]"
               >
                 Is your website actually easy to use?{" "}
-                <span className="text-teal-300">UXora will tell you</span> —
-                kindly.
+                <span className="text-teal-300">UXora will tell you</span>, kindly.
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-300">
                 Paste any URL. UXora evaluates it against Nielsen's 10
                 heuristics, computer-graphics and visual-design criteria, and
-                a cognitive walkthrough — then Ora the owl tutor shows you
+                a cognitive walkthrough, then Ora the owl tutor shows you
                 the evidence and what to fix first.
               </p>
 
@@ -517,8 +516,8 @@ export function Landing({
                   </button>
                   <p className="text-sm font-semibold text-slate-300" role="status">
                     {user.isGuest
-                      ? "You're browsing as Guest — your library is private to this browser."
-                      : `Welcome back, ${user.name.split(" ")[0]} — your library is ready.`}
+                      ? "You're browsing as Guest, your library is private to this browser."
+                      : `Welcome back, ${user.name.split(" ")[0]}, your library is ready.`}
                   </p>
                 </div>
               ) : (
@@ -528,7 +527,7 @@ export function Landing({
                     onClick={() => goToAuth("signup")}
                     className="rounded-full bg-rose-500 px-7 py-3.5 text-base font-extrabold text-white shadow-lg shadow-rose-500/25 transition hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
                   >
-                    Evaluate my website — free
+                    Evaluate my website, free
                   </button>
                   <button
                     type="button"
@@ -601,8 +600,8 @@ export function Landing({
               <div className="ml-auto flex items-center gap-3 rounded-3xl border border-white/10 bg-white/5 px-4 py-3">
                 <img src={tutorOwl} alt="Ora the UXora tutor owl" className="h-12 w-12 rounded-2xl bg-white object-cover" />
                 <p className="max-w-[240px] text-sm font-semibold text-slate-200">
-                  “Fix one heuristic at a time — small wins stack up fast.”
-                  <span className="block text-xs font-bold text-teal-300">— Ora, your tutor</span>
+                  “Fix one heuristic at a time, small wins stack up fast.”
+                  <span className="block text-xs font-bold text-teal-300">- Ora, your tutor</span>
                 </p>
               </div>
             </div>
@@ -625,7 +624,7 @@ export function Landing({
             </ol>
             <p className="mt-8 max-w-3xl text-sm leading-relaxed text-slate-400">
               Honest by design: UXora's scoring is deterministic and rule-based
-              from real page evidence — never dressed up as AI. Only Ora's chat
+              from real page evidence, never dressed up as AI. Only Ora's chat
               explanations are generative, and the badge in the chat always
               tells you which mode answered. If a site blocks scanning, UXora
               labels it a “Limited scan” instead of pretending.
@@ -653,7 +652,7 @@ export function Landing({
                   : "Start evaluating in under a minute"}
               </h2>
               <p className="mt-3 max-w-lg leading-relaxed text-slate-600">
-                Every account — and every guest — gets a separate library.
+                Every account, and every guest, gets a separate library.
                 Nobody else can see, open or delete your evaluated websites,
                 screenshots or PDF reports.
               </p>
@@ -762,7 +761,7 @@ export function Landing({
                     </div>
                     {mode === "signup" && (
                       <p id="uxora-password-hint" className="mt-1.5 text-xs font-semibold text-slate-500">
-                        At least 8 characters. UXora stores only a secure hash — never your password itself.
+                        At least 8 characters. UXora stores only a secure hash, never your password itself.
                       </p>
                     )}
                   </div>
@@ -817,11 +816,7 @@ export function Landing({
           <span className="flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-3 py-2 shadow-lg backdrop-blur-md">
             <img src={uxoraLogoDark} alt="UXora" className="h-12 w-auto object-contain" />
           </span>
-          <p>
-            — learn HCI by measuring it. Built by Hania Faisal (SP24-BCS-001)
-            and Adnan Saeed (SP24-BCS-009), COMSATS University Islamabad,
-            Abbottabad Campus.
-          </p>
+          <p>- learn HCI by measuring it.</p>
           <nav aria-label="UXora links" className="ml-auto flex flex-wrap gap-4 font-bold">
             <a className="text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300" href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
               GitHub repo
