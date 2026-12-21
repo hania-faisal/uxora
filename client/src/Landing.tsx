@@ -429,9 +429,10 @@ export function Landing({
       const said = e.results[0][0].transcript.toLowerCase().trim();
       setVoiceStatus(`Heard: "${said}"`);
       const has = (...ws: string[]) => ws.some((w) => said.includes(w));
-      if (has("sign in", "log in", "login", "already have")) { setVoiceStatus("Opening sign in. Say your email and password fields are ready to type."); goToAuth("signin"); }
-      else if (has("sign up", "create", "register", "new account", "join")) { setVoiceStatus("Opening sign up."); goToAuth("signup"); }
-      else if (has("guest", "without account", "just try", "continue")) { setVoiceStatus("Continuing as guest."); void guest(); }
+      if (has("guest", "without account", "just try", "let me try", "just let me try")) { setVoiceStatus("Continuing as guest."); void guest(); }
+      else if (has("sign in", "sign me in", "log in", "log me in", "login", "already have")) { setVoiceStatus("Opening sign in. Say your email and password fields are ready to type."); goToAuth("signin"); }
+      else if (has("sign up", "sign me up", "create", "register", "new account", "join")) { setVoiceStatus("Opening sign up."); goToAuth("signup"); }
+      else if (has("continue")) { setVoiceStatus("Continuing as guest."); void guest(); }
       else if (has("library", "my sites", "open app", "enter", "dashboard")) {
         if (user) onEnterApp();
         else { setVoiceStatus("Sign in first, or say continue as guest."); goToAuth("signin"); }
@@ -874,17 +875,17 @@ export function Landing({
             <img src={uxoraLogoDark} alt="UXora" className="h-12 w-auto object-contain" />
           </span>
           <p>- learn HCI by measuring it.</p>
-          <nav aria-label="UXora links" className="ml-auto flex flex-wrap gap-4 font-bold">
-            <a className="text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300" href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
+          <nav aria-label="UXora links" className="ml-auto flex flex-wrap items-center gap-x-6 gap-y-2 font-bold">
+            <a className="inline-flex h-10 items-center text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300" href={GITHUB_REPO_URL} target="_blank" rel="noreferrer">
               GitHub repo
             </a>
-            <a className="text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
+            <a className="inline-flex h-10 items-center text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300" href={LINKEDIN_URL} target="_blank" rel="noreferrer">
               LinkedIn
             </a>
             <button
               type="button"
               onClick={() => setNoteOpen(true)}
-              className="text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300"
+              className="inline-flex h-10 items-center text-slate-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-amber-300"
             >
               Note from the author
             </button>
