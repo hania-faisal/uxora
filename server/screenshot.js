@@ -156,6 +156,8 @@ function collectMarkersInPage(maxHeight) {
 export async function captureEvidence(url) {
   const onVercel = Boolean(process.env.VERCEL);
   let browser;
+  let renderedHtml = "";
+  let renderedText = "";
   try {
     const puppeteer = (await import("puppeteer-core")).default;
     let executablePath;
@@ -198,6 +200,11 @@ export async function captureEvidence(url) {
     await new Promise((r) => setTimeout(r, 700)); // let layout settle
 
     const { markers, pageWidth, pageHeight } = await page.evaluate(collectMarkersInPage, MAX_HEIGHT);
+    // Rendered DOM after JavaScript ran — this is what scoring should use,
+    // so React/Vue/Angular sites are judged on the page users actually see,
+    // not the empty HTML shell the server first sends.
+    renderedHtml = await page.content().catch(() => "");
+    renderedText = await page.evaluate(() => (document.body?.innerText || "").slice(0, 60000)).catch(() => "");
     const shotHeight = Math.min(pageHeight || VIEWPORT.height, MAX_HEIGHT);
     const screenshot = await page.screenshot({
       type: "png",
@@ -228,12 +235,14 @@ export async function captureEvidence(url) {
       pageHeight,
       truncated: (pageHeight || 0) > MAX_HEIGHT,
       markers: markers.map((m, i) => ({ n: i + 1, ...m })),
+      renderedHtml, renderedText,
       capturedAt: new Date().toISOString(),
     };
   } catch (err) {
     return {
       status: "unavailable",
       reason: `Screenshot capture failed (${err instanceof Error ? err.message : "unknown error"}). The evaluation report itself is complete; re-evaluate to try capturing again.`,
+      renderedHtml, renderedText,
     };
   } finally {
     try { await browser?.close(); } catch { /* already closed */ }

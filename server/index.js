@@ -44,8 +44,8 @@ import { streamReportPdf, reportFilename } from "./reportPdf.js";
 // Capture screenshot evidence for one saved site and store the marker
 // metadata inside its evaluation JSON. Never fails the evaluation:
 // captureEvidence itself returns "unavailable" instead of throwing.
-async function attachScreenshot(id, ownerId, ev) {
-  const shot = await captureEvidence(ev.url);
+async function attachScreenshot(id, ownerId, ev, preCaptured = null) {
+  const shot = preCaptured || await captureEvidence(ev.url);
   if (shot.status === "captured") {
     await store.saveScreenshot(id, ownerId, "main", 0, shot.screenshot);
     for (let i = 0; i < shot.tourFrames.length; i++) {
@@ -62,6 +62,19 @@ async function attachScreenshot(id, ownerId, ev) {
     ev.screenshot = { status: "unavailable", reason: shot.reason, markers: [], tourFrames: 0 };
   }
   return ev;
+}
+
+// Fair scoring: render the page in a real browser first, then score the
+// rendered DOM. Without this, React/Vue/Angular sites are judged on their
+// empty HTML shell and score near-zero on things they clearly have.
+// If capture fails, scoring falls back to the static HTML fetch.
+async function evaluateWithEvidence(url, notes) {
+  const shot = await captureEvidence(url.startsWith("http") ? url : `https://${url}`);
+  const rendered = shot.renderedHtml
+    ? { html: shot.renderedHtml, text: shot.renderedText || "" }
+    : null;
+  const ev = await evaluateUrl(url, notes, rendered);
+  return { ev, shot };
 }
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -233,7 +246,7 @@ app.post("/api/websites", requireAuth, evaluateLimit, async (req, res) => {
     const versionLabel = clean(req.body, "versionLabel", 40, "v1") || "v1";
     const notes = clean(req.body, "notes", 1000);
 
-    const ev = await evaluateUrl(url, notes);
+    const { ev, shot } = await evaluateWithEvidence(url, notes);
     let siteName = name || ev.pageTitle;
     if (!siteName) {
       try { siteName = new URL(ev.url).hostname.replace("www.", ""); } catch { siteName = url; }
@@ -244,7 +257,7 @@ app.post("/api/websites", requireAuth, evaluateLimit, async (req, res) => {
       evaluation: JSON.stringify(ev),
     });
     // Visual evidence: screenshot + heuristic markers (best effort).
-    await attachScreenshot(id, req.user.id, ev);
+    await attachScreenshot(id, req.user.id, ev, shot);
     await store.update(id, req.user.id, {
       name: siteName, overallScore: ev.summative.overall,
       grade: ev.summative.grade, evaluation: JSON.stringify(ev),
@@ -261,8 +274,8 @@ app.post("/api/websites/:id/re-evaluate", requireAuth, evaluateLimit, async (req
     const id = Number(req.params.id);
     const site = await store.get(id, req.user.id);
     if (!site) return res.status(404).json({ error: "Website not found" });
-    const ev = await evaluateUrl(site.url, site.notes);
-    await attachScreenshot(id, req.user.id, ev);
+    const { ev, shot } = await evaluateWithEvidence(site.url, site.notes);
+    await attachScreenshot(id, req.user.id, ev, shot);
     await store.update(id, req.user.id, {
       name: ev.pageTitle || site.name,
       overallScore: ev.summative.overall, grade: ev.summative.grade,

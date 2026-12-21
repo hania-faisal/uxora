@@ -241,7 +241,7 @@ export function streamReportPdf(site, ev, screenshot, out) {
 
   // ---------- Heuristics ----------
   heading("Nielsen's 10 usability heuristics");
-  para("Status: Fulfils = 75+, Partial = 55-74, Not yet = below 55. Evidence is scanned from the real page HTML.", { size: 9.5, color: DIM });
+  para("Status: Fulfils = 75+, Partial = 55-74, Not yet = below 55. Evidence is scanned from the rendered page.", { size: 9.5, color: DIM });
   table(
     ["#", "Heuristic", "Score", "Status", "Evidence"],
     (ev.heuristics || []).map((h, i) => [String(i + 1), h.name, String(h.score), statusText(h), h.evidence]),
@@ -291,7 +291,7 @@ export function streamReportPdf(site, ev, screenshot, out) {
   // ---------- Methodology ----------
   heading("Methodology, disclosure and limitations");
   para(
-    "UXora fetches the live page HTML and scores real evidence: headings, image alt text, form labels, " +
+    "UXora renders the live page in a real browser and scores the rendered page users actually see: headings, image alt text, form labels, " +
     "ARIA labels, semantic landmarks, navigation, viewport and help/search presence. Evaluation scoring " +
     "and Ora's fix-list ranking are deterministic and rule-based - the same page signals always produce " +
     "the same scores, and every score is shown with its evidence. Only Ora's chat explanations in the " +
@@ -300,7 +300,7 @@ export function streamReportPdf(site, ev, screenshot, out) {
     { size: 9.5 },
   );
   para(
-    "Limitations: a static HTML scan cannot trigger real error states, and some graphics criteria are " +
+    "Limitations: an automated scan cannot trigger real error states, and some graphics criteria are " +
     "inferred from page structure rather than measured pixel by pixel (for example rendered contrast). " +
     "The SUS figure is an estimate, not a user study. Future work: headless-browser rendering checks, " +
     "multi-page crawling and real user testing.",
