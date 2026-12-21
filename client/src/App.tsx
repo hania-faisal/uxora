@@ -266,6 +266,7 @@ export function App() {
       utter.onend = () => setSpeaking(false);
       utter.onerror = () => setSpeaking(false);
       setSpeaking(true);
+      window.speechSynthesis.resume();
       window.speechSynthesis.speak(utter);
     } catch { setSpeaking(false); }
   }
@@ -302,6 +303,10 @@ export function App() {
         setVoiceStatus("Try: open my website, open compare, evaluate example dot com, read my fix list, dark theme, bigger text, colorblind mode, stop.");
         speak("You can say open my website, open compare, evaluate a website, read my fix list, dark theme, bigger text, or stop.");
       }
+      else if (has("read", "listen", "speak", "fix", "ora", "tell me")) {
+        const tips = selectedEv?.tutorTips ?? [];
+        speak(tips.length ? `Ora's fix list. ${tips.map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}` : "Open a website report first, then ask me to read the fix list.");
+      }
       else if (siteMentioned && has("open", "show", "view", "website", "site", "report", "my")) {
         setView("library"); setSelectedId(siteMentioned.id);
         setVoiceStatus(`Opening ${siteMentioned.name}.`);
@@ -330,10 +335,6 @@ export function App() {
         const on = document.documentElement.classList.toggle("hc");
         try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.contrast = on; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
         setVoiceStatus(on ? "High contrast is on." : "High contrast is off.");
-      }
-      else if (has("read", "listen", "speak", "fix", "ora", "tell me")) {
-        const tips = selectedEv?.tutorTips ?? [];
-        speak(tips.length ? `Ora's fix list. ${tips.map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}` : "Open a website report first, then ask me to read the fix list.");
       }
       else if (domain || has("evaluate", "check", "test", "analyse", "analyze", "scan")) {
         if (domain) { setUrl(domain); setView("library"); setSelectedId(null); setVoiceStatus(`Filled in ${domain}. Press Evaluate to start.`); }
