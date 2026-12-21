@@ -184,7 +184,7 @@ export function AuthorNoteModal({
 
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-white/10 pt-5">
             <p className="text-xs font-bold tracking-widest text-slate-400">
-              UX<span className="text-rose-400">ora</span>
+              <span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-white">ora</span>
               <span className="ml-2 font-semibold normal-case tracking-normal text-slate-500">
                 Learn HCI by measuring it
               </span>
@@ -423,7 +423,7 @@ export function Landing({
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md"><img src={uxoraMarkDark} alt="" className="h-10 w-10 object-contain" /></span>
           <span className="leading-none">
             <span className="block text-2xl font-extrabold tracking-tight text-white">
-              UX<span className="text-rose-400">ora</span>
+              <span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-white">ora</span>
             </span>
             <span className="mt-0.5 block text-[10px] font-bold tracking-widest text-slate-400">
               WEBSITE HCI EVALUATOR

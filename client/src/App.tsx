@@ -344,7 +344,7 @@ export function App() {
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/60 bg-white/50 shadow-lg backdrop-blur-md"><img src={uxoraMarkLight} alt="UXora logo" className="h-10 w-10 object-contain" /></span>
           <div className="leading-none">
-            <p className="text-[26px] font-extrabold tracking-tight">UX<span className="text-[#FF6B6B]">ora</span></p>
+            <p className="text-[26px] font-extrabold tracking-tight"><span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-[#0F172A]">ora</span></p>
             <p className="text-[11px] font-semibold text-[var(--dim)] tracking-wide">WEBSITE HCI EVALUATOR</p>
           </div>
           <nav className="ml-auto flex gap-1.5" aria-label="UXora main navigation">
