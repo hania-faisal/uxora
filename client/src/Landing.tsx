@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type AuthUser } from "./api";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
+import uxoraLogo from "./assets/uxora-logo.svg";
 
 export const GITHUB_REPO_URL = "https://github.com/hania-faisal/uxora";
 export const GITHUB_PROFILE_URL = "https://github.com/hania-faisal";
@@ -93,9 +94,9 @@ export function AuthorNoteModal({
       >
         <div className="flex items-center gap-3 px-6 pt-5 sm:px-8">
           <img
-            src={tutorOwl}
+            src={uxoraLogo}
             alt=""
-            className="h-8 w-8 rounded-lg bg-white object-cover"
+            className="h-8 w-8 rounded-lg bg-white object-contain"
           />
           <p className="text-sm tracking-wide text-slate-400">
             Note from the author
@@ -420,7 +421,7 @@ export function Landing({
 
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
         <a href="#top" className="flex items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-amber-300" aria-label="UXora home">
-          <img src={tutorOwl} alt="" className="h-11 w-11 rounded-2xl bg-white object-cover" />
+          <img src={uxoraLogo} alt="" className="h-11 w-11 rounded-2xl bg-white object-contain shadow-sm ring-1 ring-white/20" />
           <span className="leading-none">
             <span className="block text-2xl font-extrabold tracking-tight text-white">
               UX<span className="text-rose-400">ora</span>
