@@ -304,6 +304,21 @@ export function App() {
         setVoiceStatus("Try: open my website, download PDF, re-evaluate, read my fix list, dark theme, bigger text, colorblind mode, stop.");
         speak("You can say open my website, open compare, evaluate a website, read my fix list, dark theme, bigger text, or stop.");
       }
+      else if (has("download", "pdf", "save report", "get report")) {
+        const target = selected ?? siteMentioned;
+        if (target) {
+          const a = document.createElement("a");
+          a.href = `/api/websites/${target.id}/report.pdf`;
+          a.download = "";
+          document.body.appendChild(a); a.click(); a.remove();
+          setVoiceStatus(`Downloading the PDF report for ${target.name}.`);
+        } else setVoiceStatus("Open a website report first, then say download PDF.");
+      }
+      else if (has("re-evaluate", "reevaluate", "evaluate again", "check again", "run again", "refresh score")) {
+        const target = selected ?? siteMentioned;
+        if (target) { reMut.mutate(target.id); setVoiceStatus(`Re-evaluating ${target.name}.`); }
+        else setVoiceStatus("Open a website report first, then say re-evaluate.");
+      }
       else if (has("score", "grade", "result")) {
         speak(selected ? `${selected.name} scored ${selected.overallScore} out of 100, grade ${selected.grade}.` : "Open a website report and I will tell you its score.");
       }
