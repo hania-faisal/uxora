@@ -315,7 +315,9 @@ export function Landing({
   onAuthenticated: (user: AuthUser) => void;
   onEnterApp: () => void;
 }) {
-  const [noteOpen, setNoteOpen] = useState(true);
+  const [noteOpen, setNoteOpen] = useState(() => {
+    try { return sessionStorage.getItem("uxora-note-seen") !== "1"; } catch { return true; }
+  });
   const [mode, setMode] = useState<AuthMode>("signup");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -327,9 +329,15 @@ export function Landing({
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
 
-  // The author's note greets every fresh landing-page open.
+  // The author's note greets the first landing-page open of a session
+  // only. Returning Home from inside the app must not reopen it, or
+  // Home -> note -> Continue -> app -> Home becomes a loop. The
+  // "Note from the author" buttons can still open it any time.
   useEffect(() => {
-    setNoteOpen(true);
+    try {
+      if (sessionStorage.getItem("uxora-note-seen") === "1") setNoteOpen(false);
+      else sessionStorage.setItem("uxora-note-seen", "1");
+    } catch { /* private mode */ }
   }, []);
 
   function goToAuth(nextMode?: AuthMode) {
