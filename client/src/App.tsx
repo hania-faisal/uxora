@@ -252,6 +252,15 @@ export function App() {
   // note); a remembered session lets Continue go straight to the
   // library without signing in again.
   const [screen, setScreen] = useState<"landing" | "app">("landing");
+  const [theme, setTheme] = useState<"light" | "dark">(() =>
+    typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light",
+  );
+  function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    document.documentElement.classList.toggle("dark", next === "dark");
+    try { localStorage.setItem("uxora-theme", next); } catch { /* ignore */ }
+  }
   const [user, setUser] = useState<AuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   useEffect(() => {
@@ -359,6 +368,7 @@ export function App() {
             <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-extrabold bg-[var(--surface)] border border-[var(--border)] rounded-full px-3 py-2" role="status">
               {user?.isGuest ? "👤 Guest" : `👋 ${user?.name?.split(" ")[0] ?? ""}`}
             </span>
+            <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title={theme === "dark" ? "Light theme" : "Dark theme"} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md">{theme === "dark" ? "☀️" : "🌙"}</button>
             <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-[#1E293B] border border-[var(--border)]">Home</button>
             <button aria-label="Sign out of UXora" onClick={handleSignOut} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-rose-600 border border-rose-200">Sign out</button>
           </div>

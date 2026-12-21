@@ -1,5 +1,6 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
   --text-xs: 12px; --text-xs--line-height: 16px;
@@ -19,9 +20,9 @@
   --radius: 16px;
   --space-surface: var(--surface); --space-surface-alt: var(--surface2); --space-muted: var(--dim); --space-border: var(--border); --space-accent: var(--accent);
 }
-@media (prefers-color-scheme: dark) {
-  :root { --bg: #0F172A; --surface: #1E293B; --surface2: #24344E; --text: #F1F5F9; --dim: #94A3B8; --border: #334155; --accent: #2DD4BF; }
-}
+/* Manual theme toggle: .dark on <html> (set in main.tsx / App.tsx) */
+:root.dark { color-scheme: dark; --bg: #0F172A; --surface: #1E293B; --surface2: #24344E; --text: #F1F5F9; --dim: #94A3B8; --border: #334155; --accent: #2DD4BF; }
+:root:not(.dark) { color-scheme: light; }
 @layer base {
   button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height: 2.25rem; }
   body { font-family: var(--font-sans); }
