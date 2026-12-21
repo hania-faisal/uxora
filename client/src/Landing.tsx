@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type AuthUser } from "./api";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
-import uxoraLogo from "./assets/uxora-logo.svg";
+import uxoraMarkDark from "./assets/uxora-mark-dark.svg";
+import uxoraLogoDark from "./assets/uxora-logo-dark.svg";
 
 export const GITHUB_REPO_URL = "https://github.com/hania-faisal/uxora";
 export const GITHUB_PROFILE_URL = "https://github.com/hania-faisal";
@@ -93,11 +94,9 @@ export function AuthorNoteModal({
         className="uxora-note-in max-h-[92dvh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-white/10 bg-[#14161c] text-slate-100 shadow-2xl"
       >
         <div className="flex items-center gap-3 px-6 pt-5 sm:px-8">
-          <img
-            src={uxoraLogo}
-            alt=""
-            className="h-8 w-8 rounded-lg bg-white object-contain"
-          />
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md">
+            <img src={uxoraMarkDark} alt="" className="h-8 w-8 object-contain" />
+          </span>
           <p className="text-sm tracking-wide text-slate-400">
             Note from the author
           </p>
@@ -421,7 +420,7 @@ export function Landing({
 
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
         <a href="#top" className="flex items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-amber-300" aria-label="UXora home">
-          <img src={uxoraLogo} alt="" className="h-11 w-11 rounded-2xl bg-white object-contain shadow-sm ring-1 ring-white/20" />
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md"><img src={uxoraMarkDark} alt="" className="h-10 w-10 object-contain" /></span>
           <span className="leading-none">
             <span className="block text-2xl font-extrabold tracking-tight text-white">
               UX<span className="text-rose-400">ora</span>
@@ -813,10 +812,10 @@ export function Landing({
 
       <footer className="border-t border-white/10 bg-[#0B1220]">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-8 text-sm text-slate-400 sm:px-6">
+          <span className="flex items-center justify-center rounded-2xl border border-white/15 bg-white/5 px-3 py-2 shadow-lg backdrop-blur-md">
+            <img src={uxoraLogoDark} alt="UXora" className="h-12 w-auto object-contain" />
+          </span>
           <p>
-            <strong className="text-white">
-              UX<span className="text-rose-400">ora</span>
-            </strong>{" "}
             — learn HCI by measuring it. Built by Hania Faisal (SP24-BCS-001)
             and Adnan Saeed (SP24-BCS-009), COMSATS University Islamabad,
             Abbottabad Campus.

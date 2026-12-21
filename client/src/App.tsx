@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type AuthUser, type Website } from "./api";
 import { Landing } from "./Landing";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
-import uxoraLogo from "./assets/uxora-logo.svg";
+import uxoraMarkLight from "./assets/uxora-mark-light.svg";
 import {
 RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
 BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -342,7 +342,7 @@ export function App() {
       {/* UXora Header */}
       <header className="sticky top-0 z-40 pt-safe bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
-          <img src={uxoraLogo} alt="UXora logo" className="w-11 h-11 rounded-2xl object-contain bg-white shadow-sm ring-1 ring-black/5" />
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/60 bg-white/50 shadow-lg backdrop-blur-md"><img src={uxoraMarkLight} alt="UXora logo" className="h-10 w-10 object-contain" /></span>
           <div className="leading-none">
             <p className="text-[26px] font-extrabold tracking-tight">UX<span className="text-[#FF6B6B]">ora</span></p>
             <p className="text-[11px] font-semibold text-[var(--dim)] tracking-wide">WEBSITE HCI EVALUATOR</p>
