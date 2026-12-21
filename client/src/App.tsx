@@ -286,22 +286,66 @@ export function App() {
     setListening(true);
     setVoiceStatus("Listening... say: open compare, open guide, my sites, dark theme, light theme, or read my fix list.");
     rec.onresult = (e) => {
-      const said = e.results[0][0].transcript.toLowerCase();
+      const said = e.results[0][0].transcript.toLowerCase().trim();
       setVoiceStatus(`Heard: "${said}"`);
-      if (/stop|quiet|silence/.test(said)) stopSpeaking();
-      else if (/compare/.test(said)) setView("compare");
-      else if (/guide|help/.test(said)) setView("guide");
-      else if (/my sites|library|home/.test(said)) { setView("library"); setSelectedId(null); }
-      else if (/dark/.test(said) && theme !== "dark") toggleTheme();
-      else if (/light/.test(said) && theme !== "light") toggleTheme();
-      else if (/read|fix list|ora/.test(said)) {
+      // Natural phrasing, not fixed commands: match the intent and any
+      // website name mentioned, in whatever words she uses.
+      const words = said.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+      const has = (...ws: string[]) => ws.some((w) => words.includes(w) || said.includes(w));
+      const siteMentioned = sites.find((s) => {
+        const name = s.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim();
+        return name && (said.includes(name) || name.split(/\s+/).some((part) => part.length > 2 && words.includes(part)));
+      });
+      const domain = said.match(/([a-z0-9-]+\s*(dot|\.)\s*[a-z]{2,})/)?.[1]?.replace(/\s*dot\s*/g, ".").replace(/\s/g, "");
+      if (has("stop", "quiet", "silence", "shut up")) stopSpeaking();
+      else if (has("help", "commands", "what can you do")) {
+        setVoiceStatus("Try: open my website, open compare, evaluate example dot com, read my fix list, dark theme, bigger text, colorblind mode, stop.");
+        speak("You can say open my website, open compare, evaluate a website, read my fix list, dark theme, bigger text, or stop.");
+      }
+      else if (siteMentioned && has("open", "show", "view", "website", "site", "report", "my")) {
+        setView("library"); setSelectedId(siteMentioned.id);
+        setVoiceStatus(`Opening ${siteMentioned.name}.`);
+      }
+      else if (has("compare", "comparison", "versus", "against")) setView("compare");
+      else if (has("guide", "learn", "tutorial", "heuristics")) setView("guide");
+      else if (has("library", "sites", "home", "back", "list")) { setView("library"); setSelectedId(null); }
+      else if (has("dark", "night")) { if (theme !== "dark") toggleTheme(); }
+      else if (has("light", "day", "bright")) { if (theme !== "light") toggleTheme(); }
+      else if (has("bigger", "larger", "increase text", "zoom")) {
+        document.documentElement.style.fontSize = "125%";
+        try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.textSize = 125; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
+        setVoiceStatus("Text is bigger now.");
+      }
+      else if (has("smaller", "decrease text")) {
+        document.documentElement.style.fontSize = "100%";
+        try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.textSize = 100; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
+        setVoiceStatus("Text is back to normal size.");
+      }
+      else if (has("colorblind", "colourblind", "color blind", "colour blind")) {
+        const on = document.documentElement.classList.toggle("cb");
+        try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.colorblind = on; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
+        setVoiceStatus(on ? "Colorblind friendly colors are on." : "Colorblind friendly colors are off.");
+      }
+      else if (has("contrast")) {
+        const on = document.documentElement.classList.toggle("hc");
+        try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.contrast = on; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
+        setVoiceStatus(on ? "High contrast is on." : "High contrast is off.");
+      }
+      else if (has("read", "listen", "speak", "fix", "ora", "tell me")) {
         const tips = selectedEv?.tutorTips ?? [];
         speak(tips.length ? `Ora's fix list. ${tips.map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}` : "Open a website report first, then ask me to read the fix list.");
-      } else if (/evaluate|check/.test(said)) {
-        const domain = said.match(/([a-z0-9-]+\s*(dot|\.)\s*[a-z]{2,})/)?.[1]?.replace(/\s*dot\s*/g, ".").replace(/\s/g, "");
+      }
+      else if (domain || has("evaluate", "check", "test", "analyse", "analyze", "scan")) {
         if (domain) { setUrl(domain); setView("library"); setSelectedId(null); setVoiceStatus(`Filled in ${domain}. Press Evaluate to start.`); }
-        else setVoiceStatus("Say a website like: evaluate example dot com.");
-      } else setVoiceStatus(`Sorry, I did not understand "${said}". Try: open compare.`);
+        else setVoiceStatus("Which website? Say: evaluate example dot com.");
+      }
+      else if (has("sign out", "logout", "log out")) handleSignOut();
+      else if (has("score", "grade", "result")) {
+        speak(selected ? `${selected.name} scored ${selected.overallScore} out of 100, grade ${selected.grade}.` : "Open a website report and I will tell you its score.");
+      }
+      else {
+        setVoiceStatus(`I heard "${said}". Try saying: open my website, open compare, read my fix list, or help.`);
+      }
     };
     rec.onend = () => setListening(false);
     rec.onerror = () => { setListening(false); setVoiceStatus("Voice control stopped. Check microphone permission and try again."); };
