@@ -258,11 +258,20 @@ export function App() {
   );
   const [voiceStatus, setVoiceStatus] = useState("");
   const [listening, setListening] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   function speak(text: string) {
     try {
       window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
-    } catch { /* speech not available */ }
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.onend = () => setSpeaking(false);
+      utter.onerror = () => setSpeaking(false);
+      setSpeaking(true);
+      window.speechSynthesis.speak(utter);
+    } catch { setSpeaking(false); }
+  }
+  function stopSpeaking() {
+    try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
+    setSpeaking(false);
   }
   function startVoiceControl() {
     const SR = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
@@ -279,7 +288,8 @@ export function App() {
     rec.onresult = (e) => {
       const said = e.results[0][0].transcript.toLowerCase();
       setVoiceStatus(`Heard: "${said}"`);
-      if (/compare/.test(said)) setView("compare");
+      if (/stop|quiet|silence/.test(said)) stopSpeaking();
+      else if (/compare/.test(said)) setView("compare");
       else if (/guide|help/.test(said)) setView("guide");
       else if (/my sites|library|home/.test(said)) { setView("library"); setSelectedId(null); }
       else if (/dark/.test(said) && theme !== "dark") toggleTheme();
@@ -425,9 +435,9 @@ export function App() {
             </p>
           </div>
         )}
-        {voiceStatus && (
+        {(voiceStatus || speaking) && (
           <div className="max-w-6xl mx-auto px-4 pb-3">
-            <p role="status" aria-live="polite" className="text-xs sm:text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-2.5">🎙️ {voiceStatus}</p>
+            <p role="status" aria-live="polite" className="text-xs sm:text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2"><span>🎙️ {speaking ? "Ora is speaking..." : voiceStatus}</span>{speaking && <button type="button" onClick={stopSpeaking} aria-label="Stop Ora speaking" className="ml-auto shrink-0 bg-rose-600 text-white font-extrabold px-4 py-1.5 rounded-full">⏹ Stop speaking</button>}</p>
           </div>
         )}
       </header>
@@ -574,7 +584,7 @@ export function App() {
                 <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4 items-start">
                   <article className="bg-[var(--surface)] rounded-3xl p-5 border border-[var(--border)]"><h3 className="font-extrabold text-lg">Cognitive walkthrough</h3><p className="text-sm text-[var(--dim)] mb-4">UXora walks 4 tasks as a first-time user would.</p><div className="space-y-4">{(selectedEv.cognitive ?? []).map(c => (<div key={c.task} className="bg-[var(--bg)] rounded-2xl p-4"><div className="flex justify-between gap-2"><h4 className="font-bold">{c.task} <span className="block text-xs font-semibold text-[var(--dim)]">{c.goal}</span></h4><span className={`h-fit px-2.5 py-1 rounded-full text-xs font-extrabold ${scoreBg(c.score)}`}>{c.score}</span></div><ul className="mt-3 space-y-2">{c.steps.map((st, j) => (<li key={j} className="text-sm flex gap-2"><span aria-hidden>{st.ok ? "✅" : "⚠️"}</span><span><strong>{st.q}</strong><br /><span className="text-[var(--dim)] text-xs">{st.note}</span></span></li>))}</ul></div>))}</div></article>
 
-                  <article className="bg-amber-50 text-[#1E293B] rounded-3xl p-5 border-2 border-amber-200 lg:sticky lg:top-24"><div className="flex gap-3 items-center"><img src={tutorOwl} alt="Ora, UXora tutor" className="w-16 h-16 rounded-2xl object-cover bg-white" /><div><p className="text-xs font-extrabold tracking-widest text-[#FF6B6B]">ORA • UXORA TUTOR</p><h3 className="font-extrabold text-lg leading-tight">Ora's fix-list for {selected.name}</h3></div></div><p className="text-sm mt-2">Do these in order, {selected.name.split(" ")[0] || "friend"}, Ora ranked them by impact:</p><ol className="space-y-3 mt-3">{(selectedEv.tutorTips ?? []).map((t, i) => (<li key={i} className="bg-white rounded-2xl p-3.5 border border-amber-100"><div className="flex gap-2 items-center flex-wrap"><span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${t.priority === "Do first" ? "bg-[#FF6B6B] text-white" : "bg-amber-200 text-amber-900"}`}>{t.priority.toUpperCase()}</span><span className="text-[11px] font-bold text-[#64748B]">{t.heuristic} • {t.score}/100</span></div><p className="font-bold text-sm mt-1.5">{t.title}</p><p className="text-sm text-[#475569] leading-relaxed mt-0.5">{t.description}</p></li>))}</ol><button type="button" onClick={() => speak(`Ora's fix list for ${selected.name}. ${(selectedEv.tutorTips ?? []).map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}`)} className="mt-3 bg-[#0F766E] text-white text-sm font-bold px-4 py-2 rounded-full">🔊 Listen to Ora</button>
+                  <article className="bg-amber-50 text-[#1E293B] rounded-3xl p-5 border-2 border-amber-200 lg:sticky lg:top-24"><div className="flex gap-3 items-center"><img src={tutorOwl} alt="Ora, UXora tutor" className="w-16 h-16 rounded-2xl object-cover bg-white" /><div><p className="text-xs font-extrabold tracking-widest text-[#FF6B6B]">ORA • UXORA TUTOR</p><h3 className="font-extrabold text-lg leading-tight">Ora's fix-list for {selected.name}</h3></div></div><p className="text-sm mt-2">Do these in order, {selected.name.split(" ")[0] || "friend"}, Ora ranked them by impact:</p><ol className="space-y-3 mt-3">{(selectedEv.tutorTips ?? []).map((t, i) => (<li key={i} className="bg-white rounded-2xl p-3.5 border border-amber-100"><div className="flex gap-2 items-center flex-wrap"><span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${t.priority === "Do first" ? "bg-[#FF6B6B] text-white" : "bg-amber-200 text-amber-900"}`}>{t.priority.toUpperCase()}</span><span className="text-[11px] font-bold text-[#64748B]">{t.heuristic} • {t.score}/100</span></div><p className="font-bold text-sm mt-1.5">{t.title}</p><p className="text-sm text-[#475569] leading-relaxed mt-0.5">{t.description}</p></li>))}</ol><button type="button" aria-label={speaking ? "Stop Ora speaking" : "Listen to Ora read the fix list"} onClick={() => speaking ? stopSpeaking() : speak(`Ora's fix list for ${selected.name}. ${(selectedEv.tutorTips ?? []).map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}`)} className={`mt-3 text-white text-sm font-bold px-4 py-2 rounded-full ${speaking ? "bg-rose-600" : "bg-[#0F766E]"}`}>{speaking ? "⏹ Stop speaking" : "🔊 Listen to Ora"}</button>
                     <p className="text-xs font-semibold mt-3">💛 Ora's promise: fix the top 2, re-evaluate in UXora, and watch your radar grow rounder.</p></article>
                 </div>
               </section>
