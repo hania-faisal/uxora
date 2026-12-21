@@ -470,39 +470,43 @@ export function Landing({
         onContinue={continueFromNote}
       />
 
-      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
+      <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-2 gap-y-2 px-3 py-3 sm:gap-3 sm:px-6 sm:py-4">
         <a href="#top" className="flex items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-amber-300" aria-label="UXora home">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md"><img src={uxoraMarkDark} alt="UXora logo" className="h-10 w-10 object-contain" /></span>
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md sm:h-12 sm:w-12"><img src={uxoraMarkDark} alt="UXora logo" className="h-8 w-8 object-contain sm:h-10 sm:w-10" /></span>
           <span className="leading-none">
             <span className="block text-2xl font-extrabold tracking-tight text-white">
               <span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-white">ora</span>
             </span>
-            <span className="mt-0.5 block text-[10px] font-bold tracking-widest text-slate-400">
+            <span className="mt-0.5 hidden text-[10px] font-bold tracking-widest text-slate-400 min-[420px]:block">
               WEBSITE HCI EVALUATOR
             </span>
           </span>
         </a>
-        <nav aria-label="Landing page" className="ml-auto flex flex-wrap items-center gap-2">
-          <a href="#features" className="rounded-full px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300">
+        <nav aria-label="Landing page" className="ml-auto hidden items-center gap-2 md:flex">
+          <a href="#features" className="hidden rounded-full px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300 md:block">
             Features
           </a>
-          <a href="#how" className="rounded-full px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300">
+          <a href="#how" className="hidden rounded-full px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300 md:block">
             How it works
           </a>
+        </nav>
+        <div className="order-2 ml-auto flex items-center gap-1.5 sm:order-none md:ml-0">
+          <button type="button" onClick={startLandingVoice} aria-label="Voice control" title="Voice control" className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg shadow-sm backdrop-blur-md ${listening ? "animate-pulse ring-2 ring-rose-400" : ""}`}>🎙️</button>
+          <AccessibilityMenu dark />
+        </div>
+        <div className="order-4 flex w-full items-center gap-1.5 sm:order-none sm:w-auto">
           <button
             type="button"
             onClick={() => setNoteOpen(true)}
-            className="rounded-full px-3.5 py-2 text-sm font-bold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300"
+            className="mr-auto whitespace-nowrap rounded-full px-2 py-2 md:mr-0 text-xs font-bold text-slate-200 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300 sm:px-3.5 sm:text-sm"
           >
-            Note from the author
+            Note<span className="hidden sm:inline"> from the author</span>
           </button>
-          <button type="button" onClick={startLandingVoice} aria-label="Voice control" title="Voice control" className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/20 bg-white/10 text-lg shadow-sm backdrop-blur-md ${listening ? "animate-pulse ring-2 ring-rose-400" : ""}`}>🎙️</button>
-          <AccessibilityMenu dark />
           {user ? (
             <button
               type="button"
               onClick={onEnterApp}
-              className="rounded-full bg-teal-600 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+              className="whitespace-nowrap rounded-full bg-teal-600 px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-teal-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:px-5 sm:text-sm"
             >
               Open my library →
             </button>
@@ -511,20 +515,20 @@ export function Landing({
               <button
                 type="button"
                 onClick={() => goToAuth("signin")}
-                className="rounded-full border border-white/25 px-4 py-2.5 text-sm font-extrabold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300"
+                className="whitespace-nowrap rounded-full border border-white/25 px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-amber-300 sm:px-4 sm:text-sm"
               >
                 Sign in
               </button>
               <button
                 type="button"
                 onClick={() => goToAuth("signup")}
-                className="rounded-full bg-rose-500 px-5 py-2.5 text-sm font-extrabold text-white transition hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300"
+                className="whitespace-nowrap rounded-full bg-rose-500 px-3 py-2.5 text-xs font-extrabold text-white transition hover:bg-rose-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-300 sm:px-5 sm:text-sm"
               >
                 Sign up free
               </button>
             </>
           )}
-        </nav>
+        </div>
       </header>
 
       {voiceStatus && (

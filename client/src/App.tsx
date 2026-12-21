@@ -477,42 +477,45 @@ export function App() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] pb-10">
       {/* UXora Header */}
       <header className="sticky top-0 z-40 pt-safe bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--border)]">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-2 gap-y-2 px-3 py-3 sm:gap-3 sm:px-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 shadow-lg backdrop-blur-md"><img src={uxoraMarkLight} alt="UXora logo" className="h-10 w-10 object-contain dark:hidden" /><img src={uxoraMarkDark} alt="" aria-hidden="true" className="hidden h-10 w-10 object-contain dark:block" /></span>
+        <div className="max-w-6xl mx-auto flex flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 shadow-lg backdrop-blur-md sm:h-12 sm:w-12"><img src={uxoraMarkLight} alt="UXora logo" className="h-8 w-8 object-contain dark:hidden sm:h-10 sm:w-10" /><img src={uxoraMarkDark} alt="" aria-hidden="true" className="hidden h-8 w-8 object-contain dark:block sm:h-10 sm:w-10" /></span>
           <div className="leading-none">
-            <p className="text-[26px] font-extrabold tracking-tight"><span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-[var(--text)]">ora</span></p>
+            <p className="text-[22px] font-extrabold tracking-tight sm:text-[26px]"><span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-[var(--text)]">ora</span></p>
             <p className="hidden text-[11px] font-semibold tracking-wide text-[var(--dim)] min-[420px]:block">WEBSITE HCI EVALUATOR</p>
           </div>
-          <nav className="order-3 flex w-full gap-1.5 sm:order-none sm:ml-auto sm:w-auto" aria-label="UXora main navigation">
+          <nav className="order-3 flex min-w-0 flex-[1_1_200px] gap-1.5 sm:order-none sm:ml-auto sm:flex-none" aria-label="UXora main navigation">
             {(["library", "compare", "guide"] as View[]).map(v => (
-              <button key={v} aria-label={`UXora ${v} view`} onClick={() => setView(v)} className={`flex-1 px-3 py-2 rounded-full text-sm font-bold capitalize sm:flex-none sm:px-3.5 ${view === v ? "bg-[#0F766E] text-white" : "bg-white text-[#1E293B] border border-[var(--border)]"}`}>{v === "library" ? "My Sites" : v === "compare" ? "Compare" : "Guide"}</button>
+              <button key={v} aria-label={`UXora ${v} view`} onClick={() => setView(v)} className={`flex-1 whitespace-nowrap px-1.5 py-2 rounded-full text-xs font-bold capitalize sm:flex-none sm:px-3.5 sm:text-sm ${view === v ? "bg-[#0F766E] text-white" : "bg-white text-[#1E293B] border border-[var(--border)]"}`}>{v === "library" ? "My Sites" : v === "compare" ? "Compare" : "Guide"}</button>
             ))}
           </nav>
-          <div className="ml-auto flex items-center gap-1.5 sm:ml-0">
+          <div className="order-2 ml-auto flex items-center gap-1.5 sm:order-none sm:ml-0">
             <span className="hidden lg:inline-flex items-center gap-1.5 text-xs font-extrabold bg-[var(--surface)] border border-[var(--border)] rounded-full px-3 py-2" role="status">
               {user?.isGuest ? "👤 Guest" : `👋 ${user?.name?.split(" ")[0] ?? ""}`}
             </span>
             <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title={theme === "dark" ? "Light theme" : "Dark theme"} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md">{theme === "dark" ? "☀️" : "🌙"}</button>
             <button type="button" onClick={startVoiceControl} aria-label="Voice control" title="Voice control" className={`flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md ${listening ? "animate-pulse ring-2 ring-rose-400" : ""}`}>🎙️</button>
             <AccessibilityMenu />
-            <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="whitespace-nowrap px-3 py-2 rounded-full text-sm font-bold bg-white text-[#1E293B] border border-[var(--border)]">Home</button>
-            <button aria-label="Sign out of UXora" onClick={handleSignOut} className="whitespace-nowrap px-3 py-2 rounded-full text-sm font-bold bg-white text-rose-600 border border-rose-200">Sign out</button>
+          </div>
+          <div className="order-4 flex shrink-0 items-center gap-1.5 sm:order-none">
+            <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="whitespace-nowrap px-2 py-2 rounded-full text-xs font-bold bg-white text-[#1E293B] border border-[var(--border)] sm:px-3 sm:text-sm">Home</button>
+            <button aria-label="Sign out of UXora" onClick={handleSignOut} className="whitespace-nowrap px-2 py-2 rounded-full text-xs font-bold bg-white text-rose-600 border border-rose-200 sm:px-3 sm:text-sm">Sign out</button>
           </div>
         </div>
-        {user?.isGuest && (
-          <div className="max-w-6xl mx-auto px-4 pb-3">
-            <p className="text-xs sm:text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2">
-              <span>You're browsing as <strong>Guest</strong>, this library is private to this browser. Sign up to keep it permanently and use it on any device; your guest websites will move into your account.</span>
-              <button aria-label="Sign up to keep your guest library" onClick={() => setScreen("landing")} className="ml-auto shrink-0 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-4 py-1.5 rounded-full">Sign up free</button>
-            </p>
-          </div>
-        )}
         {(voiceStatus || speaking) && (
           <div className="max-w-6xl mx-auto px-4 pb-3">
             <p role="status" aria-live="polite" className="text-xs sm:text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2"><span>🎙️ {speaking ? "Ora is speaking..." : voiceStatus}</span>{speaking && <button type="button" onClick={stopSpeaking} aria-label="Stop Ora speaking" className="ml-auto shrink-0 bg-rose-600 text-white font-extrabold px-4 py-1.5 rounded-full">⏹ Stop speaking</button>}</p>
           </div>
         )}
       </header>
+
+      {user?.isGuest && (
+        <div className="max-w-6xl mx-auto px-3 pt-3 sm:px-4">
+          <p className="text-xs sm:text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2">
+            <span>You're browsing as <strong>Guest</strong>, this library is private to this browser. Sign up to keep it permanently and use it on any device; your guest websites will move into your account.</span>
+            <button aria-label="Sign up to keep your guest library" onClick={() => setScreen("landing")} className="ml-auto shrink-0 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-4 py-1.5 rounded-full">Sign up free</button>
+          </p>
+        </div>
+      )}
 
       <main className="max-w-6xl mx-auto px-4">
         {view === "guide" && (
