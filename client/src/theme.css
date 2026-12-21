@@ -48,3 +48,20 @@ html { scroll-behavior: smooth; }
     transition-duration: .01ms !important;
   }
 }
+
+/* Accessibility: score/status colors as variables so colorblind mode can
+   swap the whole palette in one place. */
+:root { --score-good: #0F766E; --score-mid: #B45309; --score-bad: #E11D48; }
+/* Blue/orange palette that stays distinguishable for red-green color blindness */
+:root.cb { --score-good: #0072B2; --score-mid: #E69F00; --score-bad: #D55E00; }
+/* High contrast */
+:root.hc { --bg: #FFFFFF; --surface: #FFFFFF; --surface2: #F1F5F9; --text: #000000; --dim: #334155; --border: #64748B; }
+:root.dark.hc { --bg: #000000; --surface: #0A0A0A; --surface2: #171717; --text: #FFFFFF; --dim: #D4D4D8; --border: #A1A1AA; }
+:root.hc a { text-decoration: underline; }
+/* Reduced motion (manual toggle, in addition to the OS preference) */
+:root.reduce-motion *, :root.reduce-motion *::before, :root.reduce-motion *::after {
+  animation-duration: .01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important;
+  scroll-behavior: auto !important;
+}

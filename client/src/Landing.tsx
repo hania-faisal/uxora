@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { api, type AuthUser } from "./api";
+import { AccessibilityMenu } from "./accessibility";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
 import uxoraMarkDark from "./assets/uxora-mark-dark.svg";
 import uxoraLogoDark from "./assets/uxora-logo-dark.svg";
@@ -446,6 +447,7 @@ export function Landing({
           >
             Note from the author
           </button>
+          <AccessibilityMenu dark />
           {user ? (
             <button
               type="button"
@@ -489,7 +491,7 @@ export function Landing({
           <div className="relative mx-auto grid w-full max-w-6xl items-center gap-10 px-4 pb-16 pt-8 sm:px-6 lg:grid-cols-[1.15fr_1fr] lg:pb-24 lg:pt-14">
             <div>
               <p className="inline-flex items-center gap-2 rounded-full border border-teal-300/40 bg-teal-400/10 px-3.5 py-1.5 text-xs font-extrabold tracking-wide text-teal-200">
-                🦉 FREE FOR STUDENTS · NO PAYWALL
+                🦉 FREE FOR EVERYONE · NO PAYWALL
               </p>
               <h1
                 id="uxora-hero-title"

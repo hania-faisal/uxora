@@ -10,6 +10,14 @@ try {
   const dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.classList.toggle("dark", dark);
 } catch { /* private mode: fall back to light */ }
+try {
+  const a11y = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}");
+  const root = document.documentElement;
+  root.classList.toggle("cb", Boolean(a11y.colorblind));
+  root.classList.toggle("hc", Boolean(a11y.contrast));
+  root.classList.toggle("reduce-motion", Boolean(a11y.reduceMotion));
+  if (a11y.textSize) root.style.fontSize = `${a11y.textSize}%`;
+} catch { /* ignore */ }
 
 const queryClient = new QueryClient();
 

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, type AuthUser, type Website } from "./api";
 import { Landing } from "./Landing";
+import { AccessibilityMenu } from "./accessibility";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
 import uxoraMarkLight from "./assets/uxora-mark-light.svg";
 import uxoraMarkDark from "./assets/uxora-mark-dark.svg";
@@ -24,7 +25,7 @@ function cleanText(s: string) {
   return s.replace(/&amp;/gi, "&").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">").replace(/&quot;/gi, '"').replace(/&#0?39;|&apos;/gi, "'").replace(/&nbsp;/gi, " ");
 }
 function parseEv(w: Website): Ev { try { return JSON.parse(cleanText(w.evaluation)) as Ev; } catch { return {}; } }
-function scoreColor(s: number) { return s >= 75 ? "#0F766E" : s >= 55 ? "#F59E0B" : "#FF6B6B"; }
+function scoreColor(s: number) { return s >= 75 ? "var(--score-good)" : s >= 55 ? "var(--score-mid)" : "var(--score-bad)"; }
 function scoreBg(s: number) { return s >= 75 ? "bg-emerald-100 text-emerald-800" : s >= 55 ? "bg-amber-100 text-amber-800" : "bg-rose-100 text-rose-700"; }
 function statusLabel(st: string) { return st === "pass" ? "✓ Fulfils" : st === "partial" ? "◐ Partial" : "✕ Not yet"; }
 
@@ -74,13 +75,13 @@ function EvidenceScreenshots({ site, ev }: { site: Website; ev: Ev }) {
     return () => clearInterval(t);
   }, [tourPlaying, tourCount]);
   const activeMarker = markers.find(m => m.n === active) ?? null;
-  const markerColor = (st: string) => st === "issue" ? "#E11D48" : st === "good" ? "#0F766E" : "#D97706";
+  const markerColor = (st: string) => st === "issue" ? "var(--score-bad)" : st === "good" ? "var(--score-good)" : "var(--score-mid)";
   return (
     <article className="bg-[var(--surface)] rounded-3xl p-5 border border-[var(--border)]" aria-label={`Visual evidence screenshots for ${site.name}`}>
       <h3 className="font-extrabold text-lg">📸 Evidence screenshots, where heuristics are affected</h3>
       {shot?.status === "captured" ? (
         <>
-          <p className="text-sm text-[var(--dim)] mt-1">Real screenshot of the page{shot.truncated ? " (first part, page is very tall)" : ""}. Tap a numbered marker to see the heuristic, evidence and fix. <span className="font-bold text-emerald-700">Green = good</span>, <span className="font-bold text-rose-600">red = issue</span>, <span className="font-bold text-amber-600">amber = check</span>.</p>
+          <p className="text-sm text-[var(--dim)] mt-1">Real screenshot of the page{shot.truncated ? " (first part, page is very tall)" : ""}. Tap a numbered marker to see the heuristic, evidence and fix. <span className="font-bold" style={{ color: "var(--score-good)" }}>✓ good</span>, <span className="font-bold" style={{ color: "var(--score-bad)" }}>✕ issue</span>, <span className="font-bold" style={{ color: "var(--score-mid)" }}>◐ check</span>.</p>
           <div className="grid lg:grid-cols-[1.5fr_1fr] gap-4 mt-4 items-start">
             <div className="relative rounded-2xl overflow-hidden border border-[var(--border)] bg-white">
               <img src={`/api/websites/${site.id}/screenshot`} alt={`Screenshot of ${site.name} with numbered heuristic evidence markers`} className="w-full block" />
@@ -255,6 +256,47 @@ export function App() {
   const [theme, setTheme] = useState<"light" | "dark">(() =>
     typeof document !== "undefined" && document.documentElement.classList.contains("dark") ? "dark" : "light",
   );
+  const [voiceStatus, setVoiceStatus] = useState("");
+  const [listening, setListening] = useState(false);
+  function speak(text: string) {
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+    } catch { /* speech not available */ }
+  }
+  function startVoiceControl() {
+    const SR = (window as unknown as { SpeechRecognition?: unknown; webkitSpeechRecognition?: unknown }).SpeechRecognition
+      || (window as unknown as { webkitSpeechRecognition?: unknown }).webkitSpeechRecognition;
+    if (!SR) { setVoiceStatus("Voice control is not supported in this browser. Try Chrome."); return; }
+    const rec = new (SR as new () => {
+      lang: string; interimResults: boolean;
+      onresult: ((e: { results: { [i: number]: { [j: number]: { transcript: string } } } }) => void) | null;
+      onend: (() => void) | null; onerror: (() => void) | null; start: () => void;
+    })();
+    rec.lang = "en-US"; rec.interimResults = false;
+    setListening(true);
+    setVoiceStatus("Listening... say: open compare, open guide, my sites, dark theme, light theme, or read my fix list.");
+    rec.onresult = (e) => {
+      const said = e.results[0][0].transcript.toLowerCase();
+      setVoiceStatus(`Heard: "${said}"`);
+      if (/compare/.test(said)) setView("compare");
+      else if (/guide|help/.test(said)) setView("guide");
+      else if (/my sites|library|home/.test(said)) { setView("library"); setSelectedId(null); }
+      else if (/dark/.test(said) && theme !== "dark") toggleTheme();
+      else if (/light/.test(said) && theme !== "light") toggleTheme();
+      else if (/read|fix list|ora/.test(said)) {
+        const tips = selectedEv?.tutorTips ?? [];
+        speak(tips.length ? `Ora's fix list. ${tips.map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}` : "Open a website report first, then ask me to read the fix list.");
+      } else if (/evaluate|check/.test(said)) {
+        const domain = said.match(/([a-z0-9-]+\s*(dot|\.)\s*[a-z]{2,})/)?.[1]?.replace(/\s*dot\s*/g, ".").replace(/\s/g, "");
+        if (domain) { setUrl(domain); setView("library"); setSelectedId(null); setVoiceStatus(`Filled in ${domain}. Press Evaluate to start.`); }
+        else setVoiceStatus("Say a website like: evaluate example dot com.");
+      } else setVoiceStatus(`Sorry, I did not understand "${said}". Try: open compare.`);
+    };
+    rec.onend = () => setListening(false);
+    rec.onerror = () => { setListening(false); setVoiceStatus("Voice control stopped. Check microphone permission and try again."); };
+    try { rec.start(); } catch { setListening(false); }
+  }
   function toggleTheme() {
     const next = theme === "dark" ? "light" : "dark";
     setTheme(next);
@@ -369,6 +411,8 @@ export function App() {
               {user?.isGuest ? "👤 Guest" : `👋 ${user?.name?.split(" ")[0] ?? ""}`}
             </span>
             <button type="button" onClick={toggleTheme} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"} title={theme === "dark" ? "Light theme" : "Dark theme"} className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md">{theme === "dark" ? "☀️" : "🌙"}</button>
+            <button type="button" onClick={startVoiceControl} aria-label="Voice control" title="Voice control" className={`flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-lg shadow-sm backdrop-blur-md ${listening ? "animate-pulse ring-2 ring-rose-400" : ""}`}>🎙️</button>
+            <AccessibilityMenu />
             <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-[#1E293B] border border-[var(--border)]">Home</button>
             <button aria-label="Sign out of UXora" onClick={handleSignOut} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-rose-600 border border-rose-200">Sign out</button>
           </div>
@@ -379,6 +423,11 @@ export function App() {
               <span>You're browsing as <strong>Guest</strong>, this library is private to this browser. Sign up to keep it permanently and use it on any device; your guest websites will move into your account.</span>
               <button aria-label="Sign up to keep your guest library" onClick={() => setScreen("landing")} className="ml-auto shrink-0 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-4 py-1.5 rounded-full">Sign up free</button>
             </p>
+          </div>
+        )}
+        {voiceStatus && (
+          <div className="max-w-6xl mx-auto px-4 pb-3">
+            <p role="status" aria-live="polite" className="text-xs sm:text-sm font-semibold bg-[var(--surface)] border border-[var(--border)] rounded-2xl px-4 py-2.5">🎙️ {voiceStatus}</p>
           </div>
         )}
       </header>
@@ -525,7 +574,8 @@ export function App() {
                 <div className="grid lg:grid-cols-[1.4fr_1fr] gap-4 items-start">
                   <article className="bg-[var(--surface)] rounded-3xl p-5 border border-[var(--border)]"><h3 className="font-extrabold text-lg">Cognitive walkthrough</h3><p className="text-sm text-[var(--dim)] mb-4">UXora walks 4 tasks as a first-time user would.</p><div className="space-y-4">{(selectedEv.cognitive ?? []).map(c => (<div key={c.task} className="bg-[var(--bg)] rounded-2xl p-4"><div className="flex justify-between gap-2"><h4 className="font-bold">{c.task} <span className="block text-xs font-semibold text-[var(--dim)]">{c.goal}</span></h4><span className={`h-fit px-2.5 py-1 rounded-full text-xs font-extrabold ${scoreBg(c.score)}`}>{c.score}</span></div><ul className="mt-3 space-y-2">{c.steps.map((st, j) => (<li key={j} className="text-sm flex gap-2"><span aria-hidden>{st.ok ? "✅" : "⚠️"}</span><span><strong>{st.q}</strong><br /><span className="text-[var(--dim)] text-xs">{st.note}</span></span></li>))}</ul></div>))}</div></article>
 
-                  <article className="bg-amber-50 text-[#1E293B] rounded-3xl p-5 border-2 border-amber-200 lg:sticky lg:top-24"><div className="flex gap-3 items-center"><img src={tutorOwl} alt="Ora, UXora tutor" className="w-16 h-16 rounded-2xl object-cover bg-white" /><div><p className="text-xs font-extrabold tracking-widest text-[#FF6B6B]">ORA • UXORA TUTOR</p><h3 className="font-extrabold text-lg leading-tight">Ora's fix-list for {selected.name}</h3></div></div><p className="text-sm mt-2">Do these in order, {selected.name.split(" ")[0] || "friend"}, Ora ranked them by impact:</p><ol className="space-y-3 mt-3">{(selectedEv.tutorTips ?? []).map((t, i) => (<li key={i} className="bg-white rounded-2xl p-3.5 border border-amber-100"><div className="flex gap-2 items-center flex-wrap"><span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${t.priority === "Do first" ? "bg-[#FF6B6B] text-white" : "bg-amber-200 text-amber-900"}`}>{t.priority.toUpperCase()}</span><span className="text-[11px] font-bold text-[#64748B]">{t.heuristic} • {t.score}/100</span></div><p className="font-bold text-sm mt-1.5">{t.title}</p><p className="text-sm text-[#475569] leading-relaxed mt-0.5">{t.description}</p></li>))}</ol><p className="text-xs font-semibold mt-3">💛 Ora's promise: fix the top 2, re-evaluate in UXora, and watch your radar grow rounder.</p></article>
+                  <article className="bg-amber-50 text-[#1E293B] rounded-3xl p-5 border-2 border-amber-200 lg:sticky lg:top-24"><div className="flex gap-3 items-center"><img src={tutorOwl} alt="Ora, UXora tutor" className="w-16 h-16 rounded-2xl object-cover bg-white" /><div><p className="text-xs font-extrabold tracking-widest text-[#FF6B6B]">ORA • UXORA TUTOR</p><h3 className="font-extrabold text-lg leading-tight">Ora's fix-list for {selected.name}</h3></div></div><p className="text-sm mt-2">Do these in order, {selected.name.split(" ")[0] || "friend"}, Ora ranked them by impact:</p><ol className="space-y-3 mt-3">{(selectedEv.tutorTips ?? []).map((t, i) => (<li key={i} className="bg-white rounded-2xl p-3.5 border border-amber-100"><div className="flex gap-2 items-center flex-wrap"><span className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${t.priority === "Do first" ? "bg-[#FF6B6B] text-white" : "bg-amber-200 text-amber-900"}`}>{t.priority.toUpperCase()}</span><span className="text-[11px] font-bold text-[#64748B]">{t.heuristic} • {t.score}/100</span></div><p className="font-bold text-sm mt-1.5">{t.title}</p><p className="text-sm text-[#475569] leading-relaxed mt-0.5">{t.description}</p></li>))}</ol><button type="button" onClick={() => speak(`Ora's fix list for ${selected.name}. ${(selectedEv.tutorTips ?? []).map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}`)} className="mt-3 bg-[#0F766E] text-white text-sm font-bold px-4 py-2 rounded-full">🔊 Listen to Ora</button>
+                    <p className="text-xs font-semibold mt-3">💛 Ora's promise: fix the top 2, re-evaluate in UXora, and watch your radar grow rounder.</p></article>
                 </div>
               </section>
             )}
