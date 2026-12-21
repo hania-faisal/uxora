@@ -4,6 +4,7 @@ import { api, type AuthUser, type Website } from "./api";
 import { Landing } from "./Landing";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
 import uxoraMarkLight from "./assets/uxora-mark-light.svg";
+import uxoraMarkDark from "./assets/uxora-mark-dark.svg";
 import {
 RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
 BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
@@ -263,6 +264,8 @@ export function App() {
   }, []);
   const [view, setView] = useState<View>("library");
   const [selectedId, setSelectedId] = useState<number | null>(null);
+  // Every new screen/page starts at the top, not where the last page was scrolled.
+  useEffect(() => { window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior }); }, [screen, view, selectedId]);
   const [compareIds, setCompareIds] = useState<number[]>([]);
   const [url, setUrl] = useState(""); const [name, setName] = useState(""); const [versionLabel, setVersionLabel] = useState("v1"); const [notes, setNotes] = useState("");
   const [formError, setFormError] = useState(""); const [search, setSearch] = useState("");
@@ -342,9 +345,9 @@ export function App() {
       {/* UXora Header */}
       <header className="sticky top-0 z-40 pt-safe bg-[var(--bg)]/95 backdrop-blur border-b border-[var(--border)]">
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center gap-3">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/60 bg-white/50 shadow-lg backdrop-blur-md"><img src={uxoraMarkLight} alt="UXora logo" className="h-10 w-10 object-contain" /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--surface)]/60 shadow-lg backdrop-blur-md"><img src={uxoraMarkLight} alt="UXora logo" className="h-10 w-10 object-contain dark:hidden" /><img src={uxoraMarkDark} alt="" aria-hidden="true" className="hidden h-10 w-10 object-contain dark:block" /></span>
           <div className="leading-none">
-            <p className="text-[26px] font-extrabold tracking-tight"><span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-[#0F172A]">ora</span></p>
+            <p className="text-[26px] font-extrabold tracking-tight"><span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-[var(--text)]">ora</span></p>
             <p className="text-[11px] font-semibold text-[var(--dim)] tracking-wide">WEBSITE HCI EVALUATOR</p>
           </div>
           <nav className="ml-auto flex gap-1.5" aria-label="UXora main navigation">
