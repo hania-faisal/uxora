@@ -305,7 +305,7 @@ export function App() {
         speak("You can say open my website, open compare, evaluate a website, read my fix list, dark theme, bigger text, or stop.");
       }
       else if (has("download", "pdf", "save report", "get report")) {
-        const target = selected ?? siteMentioned;
+        const target = siteMentioned ?? selected;
         if (target) {
           const a = document.createElement("a");
           a.href = `/api/websites/${target.id}/report.pdf`;
@@ -314,8 +314,8 @@ export function App() {
           setVoiceStatus(`Downloading the PDF report for ${target.name}.`);
         } else setVoiceStatus("Open a website report first, then say download PDF.");
       }
-      else if (has("re-evaluate", "reevaluate", "evaluate again", "check again", "run again", "refresh score")) {
-        const target = selected ?? siteMentioned;
+      else if (has("re-evaluate", "re evaluate", "reevaluate", "re-check", "re check", "recheck", "evaluate again", "check again", "run again", "refresh score")) {
+        const target = siteMentioned ?? selected;
         if (target) { reMut.mutate(target.id); setVoiceStatus(`Re-evaluating ${target.name}.`); }
         else setVoiceStatus("Open a website report first, then say re-evaluate.");
       }
@@ -328,6 +328,8 @@ export function App() {
       }
       else if (domain || has("evaluate", "check", "test", "analyse", "analyze", "scan")) {
         if (domain) { setUrl(domain); setView("library"); setSelectedId(null); setVoiceStatus(`Filled in ${domain}. Press Evaluate to start.`); }
+        else if (siteMentioned) { reMut.mutate(siteMentioned.id); setVoiceStatus(`Re-evaluating ${siteMentioned.name}.`); }
+        else if (selected && has("this", "it")) { reMut.mutate(selected.id); setVoiceStatus(`Re-evaluating ${selected.name}.`); }
         else setVoiceStatus("Which website? Say: evaluate example dot com.");
       }
       else if (siteMentioned && has("open", "show", "view", "website", "site", "report", "my")) {
@@ -338,8 +340,12 @@ export function App() {
       else if (has("compare", "comparison", "versus", "against")) setView("compare");
       else if (has("guide", "learn", "tutorial", "heuristics")) setView("guide");
       else if (has("library", "sites", "home", "back", "list")) { setView("library"); setSelectedId(null); }
-      else if (has("dark", "night")) { if (theme !== "dark") toggleTheme(); }
-      else if (has("light", "day", "bright")) { if (theme !== "light") toggleTheme(); }
+      else if (has("dark", "night", "light", "bright")) {
+        // The last theme word wins, so "switch from dark to light" works.
+        const wantDark = Math.max(said.lastIndexOf("dark"), said.lastIndexOf("night")) > Math.max(said.lastIndexOf("light"), said.lastIndexOf("bright"));
+        if ((wantDark && theme !== "dark") || (!wantDark && theme !== "light")) toggleTheme();
+        setVoiceStatus(wantDark ? "Dark theme is on." : "Light theme is on.");
+      }
       else if (has("bigger", "larger", "increase text", "zoom")) {
         document.documentElement.style.fontSize = "125%";
         try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.textSize = 125; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
@@ -351,12 +357,16 @@ export function App() {
         setVoiceStatus("Text is back to normal size.");
       }
       else if (has("colorblind", "colourblind", "color blind", "colour blind")) {
-        const on = document.documentElement.classList.toggle("cb");
+        const on = (words.includes("off") || words.includes("disable") || words.includes("remove")) ? (document.documentElement.classList.remove("cb"), false)
+          : (words.includes("on") || words.includes("enable")) ? (document.documentElement.classList.add("cb"), true)
+          : document.documentElement.classList.toggle("cb");
         try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.colorblind = on; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
         setVoiceStatus(on ? "Colorblind friendly colors are on." : "Colorblind friendly colors are off.");
       }
       else if (has("contrast")) {
-        const on = document.documentElement.classList.toggle("hc");
+        const on = (words.includes("off") || words.includes("disable") || words.includes("remove")) ? (document.documentElement.classList.remove("hc"), false)
+          : (words.includes("on") || words.includes("enable")) ? (document.documentElement.classList.add("hc"), true)
+          : document.documentElement.classList.toggle("hc");
         try { const a = JSON.parse(localStorage.getItem("uxora-accessibility") || "{}"); a.contrast = on; localStorage.setItem("uxora-accessibility", JSON.stringify(a)); } catch { /* ignore */ }
         setVoiceStatus(on ? "High contrast is on." : "High contrast is off.");
       }
