@@ -95,7 +95,7 @@ export function AuthorNoteModal({
       >
         <div className="flex items-center gap-3 px-6 pt-5 sm:px-8">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md">
-            <img src={uxoraMarkDark} alt="" className="h-8 w-8 object-contain" />
+            <img src={uxoraMarkDark} alt="UXora logo" className="h-8 w-8 object-contain" />
           </span>
           <p className="text-sm tracking-wide text-slate-400">
             Note from the author
@@ -115,40 +115,42 @@ export function AuthorNoteModal({
             id="uxora-author-note-title"
             className="mt-3 text-2xl font-extrabold leading-snug text-white sm:text-[28px]"
           >
-            A small gift to students, from someone who lived it
+            Every good design deserves evidence — and every analyst deserves a hand
           </h2>
           <div
             id="uxora-author-note-body"
             className="mt-4 space-y-4 text-[15px] leading-relaxed text-slate-300"
           >
             <p>
-              University is demanding enough. In our HCI course we had to
-              evaluate websites against Nielsen's heuristics, walk through
-              tasks like a first-time user, score the graphics, and then
-              somehow turn all of it into a report — by hand, for every
-              single website, every single version.
+              This started as my semester project. In HCI lab we kept doing
+              the same long routine for every website: screenshots in one
+              folder, heuristic tables in another, scores calculated by
+              hand, and a report assembled at the end from all of it. I
+              kept thinking — surely the measuring part can be automated,
+              so analysts can spend their time on the actual design
+              thinking.
             </p>
             <p>
-              So I built <strong className="text-white">UXora</strong>. Paste
-              any URL and it checks all 10 Nielsen heuristics, visual design
-              and computer-graphics criteria, and a cognitive walkthrough,
-              then gives a summative score with evidence screenshots, a
-              downloadable PDF report, and{" "}
-              <strong className="text-white">Ora</strong>, a little owl tutor
-              who tells you what to fix first. It is free, your library is
-              private to your account, and there are no word limits or
-              paywalls between you and your assignment.
+              That is how <strong className="text-white">UXora</strong> was
+              born. Give it a URL and it examines the rendered page through
+              Nielsen's 10 heuristics, visual-design criteria and a
+              cognitive walkthrough, marks the evidence directly on a
+              screenshot, and hands you a scored report you can download.
+              Ora, the owl tutor inside, reads your results and points to
+              the fix that matters most. Your evaluated sites stay in your
+              own private library.
             </p>
             <p>
-              If UXora saves you time, starring the repository or following
-              along takes a few seconds and helps other students find it.
-              And if you would rather skip all of that, you are still
-              completely welcome here — use UXora freely, whenever you need
-              it.
+              I am keeping UXora open for HCI analysts, designers,
+              researchers and students to learn from and build on. If it
+              makes your work a little easier, a star on GitHub or a
+              connection on LinkedIn is a kind way to say thanks — and
+              feedback is even better. Tell me what confused you; that is
+              exactly the kind of evidence this tool exists for.
             </p>
             <p className="text-slate-400">
-              — Hania Faisal, BS Computer Science, COMSATS University
-              Islamabad, Abbottabad Campus
+              — Hania Faisal
+              <span className="block">COMSATS University Islamabad, Abbottabad Campus</span>
             </p>
           </div>
 
@@ -420,7 +422,7 @@ export function Landing({
 
       <header className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-4 py-4 sm:px-6">
         <a href="#top" className="flex items-center gap-3 rounded-2xl focus-visible:outline-2 focus-visible:outline-amber-300" aria-label="UXora home">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md"><img src={uxoraMarkDark} alt="" className="h-10 w-10 object-contain" /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 shadow-lg backdrop-blur-md"><img src={uxoraMarkDark} alt="UXora logo" className="h-10 w-10 object-contain" /></span>
           <span className="leading-none">
             <span className="block text-2xl font-extrabold tracking-tight text-white">
               <span className="bg-[linear-gradient(120deg,#2563EB,#22D3EE_55%,#1D4ED8)] bg-clip-text text-transparent">UX</span><span className="text-white">ora</span>
@@ -597,7 +599,7 @@ export function Landing({
                 </h2>
               </div>
               <div className="ml-auto flex items-center gap-3 rounded-3xl border border-white/10 bg-white/5 px-4 py-3">
-                <img src={tutorOwl} alt="" className="h-12 w-12 rounded-2xl bg-white object-cover" />
+                <img src={tutorOwl} alt="Ora the UXora tutor owl" className="h-12 w-12 rounded-2xl bg-white object-cover" />
                 <p className="max-w-[240px] text-sm font-semibold text-slate-200">
                   “Fix one heuristic at a time — small wins stack up fast.”
                   <span className="block text-xs font-bold text-teal-300">— Ora, your tutor</span>
