@@ -63,7 +63,11 @@ export function AccessibilityMenu({ dark = false }: { dark?: boolean }) {
         title="Accessibility settings"
         className={`flex h-10 w-10 items-center justify-center rounded-full border text-lg shadow-sm backdrop-blur-md ${dark ? "border-white/20 bg-white/10 text-white" : "border-[var(--border)] bg-[var(--surface)]"}`}
       >
-        ♿
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="4.6" r="2.1" fill="currentColor" />
+          <path d="M4.5 9.2c2.5.7 5 1 7.5 1s5-.3 7.5-1" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M12 10.2v4.3M12 14.5 9.2 20M12 14.5 14.8 20" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
       {open && (
         <div
