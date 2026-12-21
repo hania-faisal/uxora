@@ -285,7 +285,7 @@ export function App() {
     })();
     rec.lang = "en-US"; rec.interimResults = false;
     setListening(true);
-    setVoiceStatus("Listening... say: open compare, open guide, my sites, dark theme, light theme, or read my fix list.");
+    setVoiceStatus("Listening... speak naturally, like: open my website, read my fix list, make text bigger, or help.");
     rec.onresult = (e) => {
       const said = e.results[0][0].transcript.toLowerCase().trim();
       setVoiceStatus(`Heard: "${said}"`);
@@ -293,9 +293,10 @@ export function App() {
       // website name mentioned, in whatever words she uses.
       const words = said.replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
       const has = (...ws: string[]) => ws.some((w) => words.includes(w) || said.includes(w));
+      const genericNameWords = ["website", "site", "web", "app", "online", "platform", "evaluator", "evaluation", "hci", "the", "and", "for"];
       const siteMentioned = sites.find((s) => {
         const name = s.name.toLowerCase().replace(/[^a-z0-9 ]/g, " ").trim();
-        return name && (said.includes(name) || name.split(/\s+/).some((part) => part.length > 2 && words.includes(part)));
+        return name && (said.includes(name) || name.split(/\s+/).some((part) => part.length > 2 && !genericNameWords.includes(part) && words.includes(part)));
       });
       const domain = said.match(/([a-z0-9-]+\s*(dot|\.)\s*[a-z]{2,})/)?.[1]?.replace(/\s*dot\s*/g, ".").replace(/\s/g, "");
       if (has("stop", "quiet", "silence", "shut up")) stopSpeaking();
@@ -303,9 +304,16 @@ export function App() {
         setVoiceStatus("Try: open my website, open compare, evaluate example dot com, read my fix list, dark theme, bigger text, colorblind mode, stop.");
         speak("You can say open my website, open compare, evaluate a website, read my fix list, dark theme, bigger text, or stop.");
       }
-      else if (has("read", "listen", "speak", "fix", "ora", "tell me")) {
+      else if (has("score", "grade", "result")) {
+        speak(selected ? `${selected.name} scored ${selected.overallScore} out of 100, grade ${selected.grade}.` : "Open a website report and I will tell you its score.");
+      }
+      else if (has("fix", "fixes") || (has("read", "listen", "speak", "tell me") && has("ora", "list", "tips", "advice"))) {
         const tips = selectedEv?.tutorTips ?? [];
         speak(tips.length ? `Ora's fix list. ${tips.map((tip, i) => `${i + 1}. ${tip.title}. ${tip.description}`).join(" ")}` : "Open a website report first, then ask me to read the fix list.");
+      }
+      else if (domain || has("evaluate", "check", "test", "analyse", "analyze", "scan")) {
+        if (domain) { setUrl(domain); setView("library"); setSelectedId(null); setVoiceStatus(`Filled in ${domain}. Press Evaluate to start.`); }
+        else setVoiceStatus("Which website? Say: evaluate example dot com.");
       }
       else if (siteMentioned && has("open", "show", "view", "website", "site", "report", "my")) {
         setView("library"); setSelectedId(siteMentioned.id);
