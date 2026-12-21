@@ -32,3 +32,10 @@ None.
 - **Growth**: One row per website entry in `websites` table; evaluations JSON stored with the row (heuristics, graphics, cognitive, summative, tutor tips, scan evidence). User can add unlimited entries, delete entries.
 - **Ordering**: Websites listed newest first on dashboard; compare view sorts by overall score or by version label as user chooses.
 - **Time semantics**: `created_at` / `evaluated_at` are creation instants rendered viewer-local; version labels are user-entered strings (e.g. v1, v2, Redesign) not inferred dates.
+
+## Accounts update (v2)
+- Users and sessions tables added; every website/screenshot row has an
+  `owner_id`. Guests get their own owner identity tied to a session
+  cookie. Pre-account rows are `legacy` and claimed by the
+  `ADMIN_EMAIL` account on sign up / sign in. All library, PDF,
+  screenshot and chat-context queries are owner-scoped.

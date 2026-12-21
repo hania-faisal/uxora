@@ -3,16 +3,29 @@
 UXora evaluates websites you add by URL on design, HCI, and computer
 graphics principles, and shows which heuristic guidelines each site fulfils.
 
-> **UXora runs entirely on your own computer.** One `npm install`, one
-> command to run it: add websites, get full reports with evidence
-> screenshots, download PDF reports, compare versions, and chat with
-> Ora the tutor.
+> **A small gift to students, from someone who lived it.** UXora is
+> free, with no paywall: sign up (or continue as guest), add websites,
+> get full reports with evidence screenshots, download PDF reports,
+> compare versions, and chat with Ora the tutor. Run it on your own
+> computer with one `npm install`, or deploy it free on Vercel.
 >
-> Built by **Hania Faisal**, BS Computer Science, COMSATS University Islamabad,
+> ⭐ If UXora saves you time, starring this repository helps other
+> students find it.
+>
+> Built by **Hania Faisal** (SP24-BCS-001) and **Adnan Saeed**
+> (SP24-BCS-009), BS Computer Science, COMSATS University Islamabad,
 > Abbottabad Campus.
 
 ## What it does
 
+- **Landing page + author's note** — an accessible, HCI-exemplary
+  landing page; a warm "Note from the author" greets every visit,
+  with Star / Follow / LinkedIn links and a clear Continue button
+- **Accounts & guests** — sign up, sign in, or continue as guest.
+  Every account and every guest gets a **separate private library**:
+  nobody else can see, open, download or delete your websites,
+  screenshots or PDF reports. Signing up while browsing as a guest
+  moves your guest library into your new account
 - **Add a website** by URL, with a version label (e.g. `v1`, `v2`)
 - **Heuristic evaluation** — all 10 Nielsen heuristics, shown as
   Fulfils / Partial / Not yet, with evidence from the real page
@@ -58,8 +71,9 @@ graphics principles, and shows which heuristic guidelines each site fulfils.
 | **Git** (only for GitHub, section 5) | Uploads your code to GitHub. Download from https://git-scm.com | `git --version` |
 | **Google Chrome or Microsoft Edge** (for evidence screenshots) | UXora borrows your installed browser to screenshot evaluated pages — Edge already comes with Windows, so usually nothing to install. No browser found = evaluation still works, just without screenshots | Open Chrome/Edge once |
 
-No database to install and no accounts. UXora stores its data in a
-small local file it creates itself (see *Where your data lives*).
+No database to install. UXora stores its data in a small local file
+it creates itself (see *Where your data lives*), and accounts are
+built in — sign up, sign in, or continue as guest.
 An API key is optional and only needed for Ora's generative AI chat
 (section 4); without one, Ora answers in offline tutor mode.
 
@@ -82,7 +96,9 @@ npm start
 
 Then open **http://localhost:3001** in your browser.
 
-You should see the UXora home page with Ora the owl. Try it:
+You should see the UXora landing page with the author's note — click
+**Continue to UXora**, then **Sign up** (or **Continue as guest**).
+Try it:
 
 1. Paste `https://example.com` into **Website URL**, leave the version
    as `v1`, and click **Evaluate with UXora →**
@@ -125,6 +141,7 @@ Then open **http://localhost:5173**.
 | `npm run dev:client` | Only the frontend dev server (5173) | Rarely — `npm run dev` covers it |
 | `npm run dev:server` | Only the API server (3001, auto-restart) | Rarely — `npm run dev` covers it |
 | `npm run typecheck` | Type-checks the frontend TypeScript | After editing `client/src/` |
+| `npm test` | Runs the auth + per-user isolation test suite | After editing `server/`, and in CI |
 | `npm run preview` | Previews the production build via Vite (5173) | Optional alternative to `npm start` |
 
 Want a different port? Run `PORT=4000 npm start` (Windows PowerShell:
@@ -140,7 +157,8 @@ uxora/
 │   ├── index.html           # Page shell
 │   ├── public/icon.webp     # App icon
 │   └── src/
-│       ├── App.tsx          # All screens: My Sites, report, Compare, Guide (incl. evidence markers + PDF button)
+│       ├── App.tsx          # App screens: My Sites, report, Compare, Guide (incl. evidence markers + PDF button)
+│       ├── Landing.tsx      # Landing page, author's-note modal, sign up / sign in / guest
 │       ├── api.ts           # Frontend calls to the API (plain fetch)
 │       ├── main.tsx         # App entry point
 │       ├── theme.css        # Theme, fonts, colours (Tailwind CSS 4)
@@ -150,6 +168,7 @@ uxora/
 ├── vercel.json              # Vercel build/output/function/routing settings
 ├── server/                  # Backend (Node.js + Express)
 │   ├── index.js             # API routes; locally also serves the built frontend
+│   ├── auth.js              # Password hashing (scrypt), sessions, rate limiting
 │   ├── evaluate.js          # The evaluation engine (fetch + scoring)
 │   ├── screenshot.js        # Evidence screenshots + markers (Chrome/Edge locally, serverless Chromium on Vercel)
 │   ├── reportPdf.js         # Downloadable PDF report generator
@@ -160,6 +179,9 @@ uxora/
 │   ├── uxora.db             # (git-ignored: your data never goes to GitHub)
 │   └── screenshots/         # Evidence screenshots + scroll-tour frames (local only)
 ├── dist/client/             # Production build output (created by npm run build)
+├── test/auth.test.mjs       # Auth + per-user isolation tests (npm test)
+├── .github/workflows/ci.yml # CI: install, typecheck, build, test
+├── CONTRIBUTING.md / SECURITY.md
 ├── package.json             # Dependencies and the npm commands above
 ├── vite.config.js           # Frontend build + dev-server settings
 ├── .env.example             # Settings template: port, Turso, Ora AI key (no real secrets)
@@ -177,7 +199,12 @@ Chromium for evidence screenshots.
 
 | Request | What it does |
 | --- | --- |
-| `GET /api/websites` | List evaluated websites, newest first |
+| `POST /api/auth/signup` | Create account `{ name, email, password }` (sets session cookie) |
+| `POST /api/auth/signin` | Sign in `{ email, password }` |
+| `POST /api/auth/guest` | Continue as guest (own private library) |
+| `POST /api/auth/signout` | Sign out |
+| `GET /api/auth/me` | Current user, or `{ "user": null }` |
+| `GET /api/websites` | List **your** evaluated websites, newest first |
 | `POST /api/websites` | Add `{ url, name, versionLabel, notes }`, evaluate, store |
 | `POST /api/websites/:id/re-evaluate` | Re-run evaluation for one site |
 | `DELETE /api/websites/:id` | Delete one site |
@@ -187,6 +214,23 @@ Chromium for evidence screenshots.
 | `GET /api/websites/:id/report.pdf` | Download that website's evaluation report as a PDF |
 | `GET /api/websites/:id/screenshot` | Evidence screenshot (PNG) with marker data in the report |
 | `GET /api/websites/:id/tour/:n` | Scroll-tour frame `n` (PNG) |
+
+Every website, screenshot, PDF and chat-context request is scoped to
+the signed-in owner: asking for another user's site id returns
+`404`, exactly as if it did not exist.
+
+**Accounts, guests and separate libraries:** passwords are hashed
+with scrypt and a per-user salt (never stored in plaintext), and
+sessions are random tokens in an httpOnly cookie (only the token's
+hash is stored server-side). Each user — and each guest — owns a
+separate library; guests are tied to their browser cookie, so
+clearing cookies loses a guest library, while signing up keeps it
+permanently (guest websites move into the new account). Websites
+evaluated **before accounts existed** are kept hidden as "legacy"
+rows: set `ADMIN_EMAIL` to your email (in `.env` locally, or in
+Vercel's Environment Variables) and sign up / sign in with that
+email, and UXora hands those legacy websites to your account. This
+also covers rows copied into Turso by the migration script.
 
 **Where your data lives:** locally, every website you evaluate is one
 row in `data/uxora.db`, with screenshots in `data/screenshots/`. To
@@ -361,6 +405,7 @@ asked), then redeploy if you added them after the first deploy:
 | `AI_API_KEY` | your own Groq (or Gemini) API key |
 | `AI_BASE_URL` | `https://api.groq.com/openai/v1` |
 | `AI_MODEL` | `openai/gpt-oss-20b` |
+| `ADMIN_EMAIL` | your email — claims pre-account ("legacy") websites into your account on sign up / sign in |
 
 Never put these values in GitHub. `.env.example` in the repo is only
 a blank template showing the names.
@@ -392,7 +437,7 @@ offline backup demo.
 | Page at localhost:3001 says “UXora API is running…” | You started the server without building. Stop it, run `npm run build`, then `npm start` again — or use `npm run dev` and open http://localhost:5173 |
 | A website shows “Limited scan” | That site blocked the automated fetch (common with login walls / bot protection). The score is based on the URL and your notes — add notes describing the page, or evaluate a public page of the site |
 | `npm install` fails or the app behaves strangely after an update | Delete `node_modules` and `package-lock.json`, then run `npm install` again |
-| Your evaluated websites disappeared | Check you are running from the same `uxora` folder — data lives in that folder's `data/uxora.db`. In dev and production modes the data is shared |
+| Your evaluated websites disappeared | First check you are signed in to the same account (or the same guest browser) — each account/guest has its own library. Pre-account websites appear only after the `ADMIN_EMAIL` account claims them. Also check you are running from the same `uxora` folder — local data lives in that folder's `data/uxora.db` |
 | Storage message mentions a JSON file instead of SQLite | Your Node is older than 22, so UXora used its automatic fallback. Everything still works; upgrade Node to use SQLite |
 | Report says no screenshot evidence / browser not found | Install Google Chrome (or use Edge, built into Windows), or set `CHROME_PATH` in `.env` to your browser `.exe` path, restart UXora, then re-evaluate the site. Evaluation and PDF download work without it |
 | PDF download does nothing | Make sure you rebuilt after updating (`npm run build` then `npm start`) and that the server terminal is still running |
@@ -409,5 +454,14 @@ Tutor: Ora the Owl 🦉
 
 ## Authors
 
-Hania Faisal 
+**Hania Faisal** (SP24-BCS-001) — originator & lead ·
+[GitHub](https://github.com/hania-faisal) ·
+[LinkedIn](https://www.linkedin.com/in/hania-faisal-7314432a3/)
+
+**Adnan Saeed** (SP24-BCS-009)
+
 BS Computer Science, COMSATS University Islamabad, Abbottabad Campus
+
+Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Found a security issue? Please follow [SECURITY.md](SECURITY.md)
+instead of opening a public issue.

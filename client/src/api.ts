@@ -14,6 +14,13 @@ export interface Website {
   evaluated_at: string; // ISO date string
 }
 
+export interface AuthUser {
+  id: string;
+  email: string | null;
+  name: string;
+  isGuest: boolean;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     headers: { "Content-Type": "application/json" },
@@ -31,6 +38,25 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  me: () => request<{ user: AuthUser | null }>("/api/auth/me"),
+
+  signUp: (args: { name: string; email: string; password: string }) =>
+    request<{ user: AuthUser }>("/api/auth/signup", {
+      method: "POST",
+      body: JSON.stringify(args),
+    }),
+
+  signIn: (args: { email: string; password: string }) =>
+    request<{ user: AuthUser }>("/api/auth/signin", {
+      method: "POST",
+      body: JSON.stringify(args),
+    }),
+
+  continueAsGuest: () =>
+    request<{ user: AuthUser }>("/api/auth/guest", { method: "POST" }),
+
+  signOut: () => request<{ ok: true }>("/api/auth/signout", { method: "POST" }),
+
   listWebsites: ({ limit = 50 }: { limit?: number } = {}) =>
     request<{ websites: Website[] }>(`/api/websites?limit=${limit}`),
 

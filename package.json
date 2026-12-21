@@ -1,6 +1,6 @@
 {
   "name": "uxora",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "description": "UXora \u2014 Website HCI Evaluator: Nielsen heuristics, computer graphics, cognitive walkthrough and summative evaluation, with Ora the design tutor.",
@@ -11,7 +11,8 @@
     "build": "vite build",
     "start": "node server/index.js",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit -p client/tsconfig.json"
+    "typecheck": "tsc --noEmit -p client/tsconfig.json",
+    "test": "node --test \"test/*.test.mjs\""
   },
   "dependencies": {
     "@libsql/client": "^0.18.0",

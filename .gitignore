@@ -12,9 +12,11 @@ data/*.db-shm
 data/db.json
 data/screenshots/
 
-# Environment / secrets
+# Environment / secrets — never commit real values
 .env
-.env.local
+.env.*
+!.env.example
+migration.env
 
 # Vercel local link/build output
 .vercel/

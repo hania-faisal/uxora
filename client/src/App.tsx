@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api, type Website } from "./api";
+import { api, type AuthUser, type Website } from "./api";
+import { Landing } from "./Landing";
 import tutorOwl from "./assets/media-generation-tutor-owl-0-7dc0a759-3689-4f2f-801b-f96fea9cdfae.webp";
 import {
 RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis,
@@ -245,6 +246,20 @@ type View = "library" | "compare" | "guide";
 
 export function App() {
   const qc = useQueryClient();
+  // Every fresh load opens on the landing page (with the author's
+  // note); a remembered session lets Continue go straight to the
+  // library without signing in again.
+  const [screen, setScreen] = useState<"landing" | "app">("landing");
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
+  useEffect(() => {
+    let alive = true;
+    api.me()
+      .then((out) => { if (alive) setUser(out.user); })
+      .catch(() => { if (alive) setUser(null); })
+      .finally(() => { if (alive) setAuthLoading(false); });
+    return () => { alive = false; };
+  }, []);
   const [view, setView] = useState<View>("library");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [compareIds, setCompareIds] = useState<number[]>([]);
@@ -253,7 +268,7 @@ export function App() {
   const [tutorMsg, setTutorMsg] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  const sitesQ = useQuery({ queryKey: ["websites"], queryFn: () => api.listWebsites({ limit: 50 }) });
+  const sitesQ = useQuery({ queryKey: ["websites", user?.id ?? "anon"], queryFn: () => api.listWebsites({ limit: 50 }), enabled: screen === "app" && Boolean(user) });
   const sites = (sitesQ.data?.websites ?? []).map(s => ({ ...s, name: cleanText(s.name) }));
   const selected = sites.find(s => s.id === selectedId) ?? null;
   const selectedEv = selected ? parseEv(selected) : null;
@@ -294,6 +309,33 @@ export function App() {
   const versionLineData = useMemo(() => [...compareSites].reverse().map(s => ({ version: s.versionLabel, score: s.overallScore, name: s.name })), [compareSites]);
   const radarData = useMemo(() => (selectedEv?.heuristics ?? []).map(h => ({ subject: h.short, score: h.score })), [selectedEv]);
 
+  function handleAuthenticated(nextUser: AuthUser) {
+    setUser(nextUser);
+    setSelectedId(null);
+    setCompareIds([]);
+    setScreen("app");
+    qc.invalidateQueries({ queryKey: ["websites"] });
+  }
+  async function handleSignOut() {
+    try { await api.signOut(); } catch { /* cookie cleared server-side or already gone */ }
+    setUser(null);
+    setSelectedId(null);
+    setCompareIds([]);
+    qc.removeQueries({ queryKey: ["websites"] });
+    setScreen("landing");
+  }
+
+  if (screen === "landing") {
+    return (
+      <Landing
+        user={user}
+        authLoading={authLoading}
+        onAuthenticated={handleAuthenticated}
+        onEnterApp={() => setScreen("app")}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[var(--bg)] text-[var(--text)] pb-10">
       {/* UXora Header */}
@@ -309,7 +351,22 @@ export function App() {
               <button key={v} aria-label={`UXora ${v} view`} onClick={() => setView(v)} className={`px-3.5 py-2 rounded-full text-sm font-bold capitalize ${view === v ? "bg-[#0F766E] text-white" : "bg-white text-[#1E293B] border border-[var(--border)]"}`}>{v === "library" ? "My Sites" : v === "compare" ? "Compare" : "Guide"}</button>
             ))}
           </nav>
+          <div className="flex items-center gap-1.5">
+            <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-extrabold bg-[var(--surface)] border border-[var(--border)] rounded-full px-3 py-2" role="status">
+              {user?.isGuest ? "👤 Guest" : `👋 ${user?.name?.split(" ")[0] ?? ""}`}
+            </span>
+            <button aria-label="Back to UXora landing page" onClick={() => setScreen("landing")} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-[#1E293B] border border-[var(--border)]">Home</button>
+            <button aria-label="Sign out of UXora" onClick={handleSignOut} className="px-3 py-2 rounded-full text-sm font-bold bg-white text-rose-600 border border-rose-200">Sign out</button>
+          </div>
         </div>
+        {user?.isGuest && (
+          <div className="max-w-6xl mx-auto px-4 pb-3">
+            <p className="text-xs sm:text-sm font-semibold bg-amber-100 text-amber-900 border border-amber-200 rounded-2xl px-4 py-2.5 flex flex-wrap items-center gap-2">
+              <span>You're browsing as <strong>Guest</strong> — this library is private to this browser. Sign up to keep it permanently and use it on any device; your guest websites will move into your account.</span>
+              <button aria-label="Sign up to keep your guest library" onClick={() => setScreen("landing")} className="ml-auto shrink-0 bg-amber-400 hover:bg-amber-500 text-amber-950 font-extrabold px-4 py-1.5 rounded-full">Sign up free</button>
+            </p>
+          </div>
+        )}
       </header>
 
       <main className="max-w-6xl mx-auto px-4">

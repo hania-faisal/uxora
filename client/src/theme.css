@@ -29,3 +29,21 @@
 
 /* Safe-area top padding (was provided by a plugin in the hosted version) */
 .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+
+/* --- Landing + author note accessibility polish --- */
+html { scroll-behavior: smooth; }
+:focus-visible { outline: 3px solid #F59E0B; outline-offset: 2px; }
+@keyframes uxora-note-in {
+  from { opacity: 0; transform: translateY(14px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.uxora-note-in { animation: uxora-note-in .28s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .uxora-note-in { animation: none; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
