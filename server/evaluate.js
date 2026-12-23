@@ -5,8 +5,9 @@
 //   - 6 computer-graphics / visual-design criteria
 //   - a 4-task cognitive walkthrough
 //   - a summative score + grade, SUS-style estimate and accessibility
-// If a page cannot be fetched, it returns a clearly-flagged "limited scan"
-// based on the URL/notes instead of pretending to have audited the page.
+// If a page cannot be fetched or rendered, evaluation stops with a
+// clear website-not-found error. UXora never invents a score for a
+// website that does not exist or cannot be reached.
 
 function clamp(n) { return Math.max(28, Math.min(98, Math.round(n))); }
 function gradeFor(s) { return s >= 90 ? "A" : s >= 80 ? "B" : s >= 70 ? "C" : s >= 60 ? "D" : "F"; }
@@ -40,6 +41,13 @@ async function evaluateUrl(rawUrl, notes, rendered = null) {
   const renderedHtml = typeof rendered?.html === "string" ? rendered.html : "";
   const usedRendered = renderedHtml.length > html.length + 200;
   if (usedRendered) { html = renderedHtml; reachable = true; fetchError = ""; }
+  if (!reachable || !html.trim()) {
+    const host = (() => { try { return new URL(url).hostname; } catch { return url; } })();
+    const err = new Error(`No such website found: ${host} could not be reached. Check the spelling and try again.`);
+    err.code = "WEBSITE_NOT_FOUND";
+    err.fetchError = fetchError;
+    throw err;
+  }
   const lower = html.toLowerCase();
   const hasLang = /<html[^>]+lang=/i.test(html);
   const hasViewport = /name=["']viewport/i.test(html);

@@ -264,6 +264,7 @@ app.post("/api/websites", requireAuth, evaluateLimit, async (req, res) => {
     });
     res.json({ id, overallScore: ev.summative.overall, grade: ev.summative.grade });
   } catch (err) {
+    if (err?.code === "WEBSITE_NOT_FOUND") return res.status(400).json({ error: err.message });
     console.error("[uxora] addWebsite failed:", err);
     res.status(500).json({ error: err instanceof Error ? err.message : "Evaluation failed. Please try again." });
   }
@@ -283,6 +284,7 @@ app.post("/api/websites/:id/re-evaluate", requireAuth, evaluateLimit, async (req
     });
     res.json({ ok: true, overallScore: ev.summative.overall });
   } catch (err) {
+    if (err?.code === "WEBSITE_NOT_FOUND") return res.status(400).json({ error: err.message });
     console.error("[uxora] reEvaluate failed:", err);
     res.status(500).json({ error: err instanceof Error ? err.message : "Re-evaluation failed." });
   }
