@@ -144,6 +144,18 @@ function fallbackReply(message, site, sites) {
   return "I can help with this report's scores, what to fix first, any Nielsen heuristic by name, accessibility, the cognitive walkthrough, summative scoring, or comparing your saved sites. Try one of the quick questions below.";
 }
 
+function cleanReply(text) {
+  return text
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/__([^_]+)__/g, "$1")
+    .replace(/(^|\s)\*([^\n*]+)\*/g, "$1$2")
+    .replace(/^#{1,6}\s+/gm, "")
+    .replace(/^[-•]\s+/gm, "")
+    .replace(/—/g, ", ")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export async function chatWithOra({ message, history = [], site = null, sites = [] }) {
   const { apiKey, baseUrl, model } = aiConfig();
   if (!apiKey) return { reply: fallbackReply(message, site, sites), mode: "fallback", model: null };
@@ -152,7 +164,7 @@ export async function chatWithOra({ message, history = [], site = null, sites = 
     "You are Ora, the friendly owl design tutor inside UXora, a Website HCI Evaluation System built for an HCI lab project.",
     "Answer questions about HCI, Nielsen's 10 heuristics, computer graphics and visual design, cognitive walkthroughs, summative evaluation, and the user's evaluated websites.",
     "Ground every claim about a website in the context below. Never invent scores, evidence or features. If the context does not contain the answer, say so briefly and suggest what to check in UXora.",
-    "Be concise and encouraging: short paragraphs or a small numbered list, plain language, and end with one concrete next fix when relevant.",
+    "Write like a friendly tutor chatting, not a report. Plain text only: never use Markdown, asterisks, bold, italics, headings, bullet symbols or em dashes. Start with the direct answer in one or two natural sentences. If steps help, use a short numbered list with plain labels like First, Next, Finally. Keep most answers under 180 words, use the actual scores and evidence, and end with one concrete next fix when relevant.",
     "Important honesty rule: UXora's evaluation scoring is deterministic and rule-based; only your chat explanations are generative AI. If asked, say exactly that.",
     "",
     siteContext(site),
@@ -180,7 +192,7 @@ export async function chatWithOra({ message, history = [], site = null, sites = 
     const data = await res.json();
     const reply = data?.choices?.[0]?.message?.content?.trim();
     if (!reply) throw new Error("Empty LLM reply");
-    return { reply, mode: "generative", model };
+    return { reply: cleanReply(reply), mode: "generative", model };
   } catch (err) {
     console.error("[uxora] Ora generative chat failed, using offline tutor fallback:", err instanceof Error ? err.message : err);
     return { reply: fallbackReply(message, site, sites), mode: "fallback", model: null };
